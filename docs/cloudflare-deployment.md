@@ -33,7 +33,8 @@ The image is built from the **published output**, not from source, so the Docker
 | `Program.cs` calls `UsePathBase` when the `PathBase` setting is set | In a container, nothing else tells the app it lives under `/demos`. Without it, Blazor fails with *"The URI is not contained by the base URI"*. The setting is empty by default, so `dotnet run` at `/` is unchanged. |
 | `App.razor` computes `<base href>` from the request's path base | One build works at `/`, under an IIS virtual directory and under `/demos/`, with no rewrite step. |
 | `UseStatusCodePagesWithRedirects("~/Error")` | `~` keeps the error redirect inside the path base (`/demos/Error`). |
-| `SYNCFUSION_LICENSE_KEY` environment variable | Supplies the license key at run time. Without it, the demos show the trial-license banner and dialog. |
+| `SYNCFUSION_LICENSE_KEY` environment variable (Server demos and WASM host) | Supplies the license key at run time. Without it, the demos show the trial-license banner and dialog. |
+| `/p:SyncfusionLicenseKey=<key>` build property (WASM client) | The browser has no environment variables, so the WASM client gets the key at build time. |
 | `/p:BUILD_ENV=true` for Release publish | Loads the full themes from `Syncfusion.Blazor.Themes`. This repo doesn't include the per-component sample stylesheets that a plain Release build expects, so without it the components render unstyled. |
 
 ## Prerequisites
@@ -128,6 +129,8 @@ https://blazor-demos.<your-workers-subdomain>.workers.dev/demos/
 ```
 
 Stream logs with `npx wrangler tail`.
+
+**License key.** Never put the key in source or in the Dockerfile. Keep it in the Worker secret; the Worker passes it to the container as `SYNCFUSION_LICENSE_KEY`. The container reads it only when it starts, so after you add or change the secret, redeploy a new image or wait for the container to sleep (`sleepAfter`) before checking.
 
 **AI demos (optional).** The AI samples read `API_KEY`, `DEPLOYMENT_NAME` and `END_POINT`. Store them as Worker secrets the same way; the Worker passes them to the container.
 
