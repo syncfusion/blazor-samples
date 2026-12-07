@@ -12,6 +12,15 @@ using Syncfusion.Telemetry;
 using AIAssistViewAzureAI.Components.Services;
 
 var licenseKey = "";
+// Optional: supply the Syncfusion license key at build time with /p:SyncfusionLicenseKey=<key>.
+// The browser has no environment variables, so the key is compiled into the client assembly.
+foreach (var metadata in System.Reflection.CustomAttributeExtensions.GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>(typeof(Program).Assembly))
+{
+    if (metadata.Key == "SyncfusionLicenseKey" && !string.IsNullOrWhiteSpace(metadata.Value))
+    {
+        licenseKey = metadata.Value;
+    }
+}
 SyncfusionLicenseProvider.RegisterLicense(licenseKey);
 Telemetry.Disable();
 var builder = WebAssemblyHostBuilder.CreateDefault(args);

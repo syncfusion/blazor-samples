@@ -30,6 +30,12 @@ using System.ClientModel;
 
 
 var licenseKey = "";
+// Optional: supply the Syncfusion license key at run time (for example, from a container secret).
+var licenseKeyFromEnvironment = Environment.GetEnvironmentVariable("SYNCFUSION_LICENSE_KEY");
+if (!string.IsNullOrWhiteSpace(licenseKeyFromEnvironment))
+{
+    licenseKey = licenseKeyFromEnvironment;
+}
 var builder = WebApplication.CreateBuilder(args);
 Telemetry.Disable();
 builder.Services.AddScoped(sp =>
@@ -128,6 +134,13 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
 	    return new AzureOpenAIService(httpClient, endpoint, apiKey, deploymentName);
 	});
 	var app = builder.Build();
+    // Optional path base (for example "/demos") when the app is hosted under a sub-path
+    // without IIS virtual directories, such as in a Linux container. Empty by default.
+    var pathBase = app.Configuration["PathBase"];
+    if (!string.IsNullOrEmpty(pathBase))
+    {
+        app.UsePathBase(pathBase);
+    }
     #region Localization
         app.UseRequestLocalization(localizationOptions);
         // Apply currency override from cookie (e.g., when neutral 'ar' selects AED)
@@ -162,7 +175,7 @@ if (!app.Environment.IsDevelopment())
         // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
         app.UseHsts();
     }
-    app.UseStatusCodePagesWithRedirects("/Error");
+    app.UseStatusCodePagesWithRedirects("~/Error");
     app.UseHttpsRedirection();
     app.UseCookiePolicy(
     new CookiePolicyOptions
