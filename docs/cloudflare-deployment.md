@@ -88,6 +88,7 @@ dotnet publish Blazor-Server-Demos/Blazor_Server_Demos_NET10.csproj `
 - **Framework-dependent:** the base image already contains the ASP.NET Core runtime.
 - The Release build runs `Common/AssetMinifier`, which targets .NET 9. The script sets `DOTNET_ROLL_FORWARD=Major` so it runs on the .NET 10 runtime.
 - Expect about 7,000 files (640 MB).
+- To restore from your own package feed, pass a NuGet.config: `./publish-server.ps1 -NuGetConfig <path>`. Packages then restore into a clean `.nuget-packages` folder, so a package with the same version number from nuget.org is never reused from the global cache.
 - The Release build rewrites a few tracked files (`wwwroot/version.js` and some minified assets). Review `git status` and revert them before committing.
 
 ## Step 2 – Test the container locally
