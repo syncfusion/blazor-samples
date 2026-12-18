@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "blazor-demos",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+
+  "containers": [
+    {
+      "class_name": "DemosContainer",
+      "image": "./container/Dockerfile",
+      // About 650 MiB idle and 1 GiB after browsing several samples with one user,
+      // so 1 GiB instances are too small. Size from a load test before production.
+      "instance_type": "standard-1",
+      "max_instances": 1
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "DEMOS", "class_name": "DemosContainer" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DemosContainer"] }],
+
+  "observability": { "enabled": true }
+
+  // For a custom domain, add for example:
+  // "routes": [{ "pattern": "example.com/demos*", "zone_name": "example.com" }]
+}

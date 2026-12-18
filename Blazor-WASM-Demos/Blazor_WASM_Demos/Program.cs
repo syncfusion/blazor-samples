@@ -14,6 +14,12 @@ using System.Net.Http;
 using Syncfusion.Telemetry;
 
 var licenseKey = "";
+// Optional: supply the Syncfusion license key at run time (for example, from a container secret).
+var licenseKeyFromEnvironment = Environment.GetEnvironmentVariable("SYNCFUSION_LICENSE_KEY");
+if (!string.IsNullOrWhiteSpace(licenseKeyFromEnvironment))
+{
+    licenseKey = licenseKeyFromEnvironment;
+}
 
 var builder = WebApplication.CreateBuilder(args);
 Telemetry.Disable();
