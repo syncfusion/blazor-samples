@@ -1,0 +1,85 @@
+@page "/circular-chart-3d/pie"
+
+@using Syncfusion.Blazor
+@using Syncfusion.Blazor.Chart3D
+@*Hidden:Lines*@
+@using ThemeHelper
+@*End:Hidden*@
+@inject NavigationManager NavigationManager
+@*Hidden:Lines*@
+@inherits SampleBaseComponent
+
+@*End:Hidden*@
+<ActionDescription>
+<p>
+    This sample visualizes the share of global electricity generation by source in 2025 using a 3D pie chart. The chart can be rotated and viewed from different angles by dragging with the mouse or by touch.
+  </p>
+<p>
+    In this example, you can see how to render and configure a 3D circular chart. The <code>Tilt</code> and <code>Depth</code> properties control the viewing angle and thickness of the pie, and <code>EnableRotation</code> allows the chart to be rotated interactively. Data labels are placed outside the slices with connector lines, and tooltips display the share of each source.
+  </p>
+</ActionDescription>
+
+
+<div class="control-section" align="center">
+    <SfCircularChart3D Title="Global Electricity Generation by Source – 2025"
+                       Theme="@CurrentTheme"
+                       Tilt="-45"
+                       EnableRotation="true">
+        <CircularChart3DSeriesCollection>
+            <CircularChart3DSeries DataSource="@ElectricityData"
+                                   XName="@nameof(ElectricitySource.Source)"
+                                   YName="@nameof(ElectricitySource.Share)"
+                                   Radius="@Radius"
+                                   InnerRadius="0%"
+                                   Explode="true"
+                                   ExplodeOffset="@ExplodeOffset">
+                <CircularChart3DDataLabelSettings Visible="true"
+                                                  Name="Source"
+                                                  Position="CircularChart3DLabelPosition.Outside">
+                    <CircularChart3DDataLabelFont FontWeight="600" />
+                    <CircularChart3DConnector Length="@ConnectorLength" />
+                </CircularChart3DDataLabelSettings>
+            </CircularChart3DSeries>
+        </CircularChart3DSeriesCollection>
+        <CircularChart3DLegendSettings Visible="false" />
+        <CircularChart3DTooltipSettings Enable="true" Format="${point.x}: <b>${point.y}%</b>" />
+    </SfCircularChart3D>
+</div>
+
+@code {
+    public Theme CurrentTheme { get; set; }
+    public string Radius { get; set; } = "75%";
+    public string ExplodeOffset { get; set; } = "30%";
+    public string ConnectorLength { get; set; } = "40px";
+
+    protected override void OnInitialized()
+    {
+        CurrentTheme = ThemeHelper.GetCurrentTheme(NavigationManager.Uri);
+        @*Hidden:Lines*@
+        if (SampleService != null && SampleService.IsDevice)
+        {
+            Radius = "45%";
+            ExplodeOffset = "10%";
+            ConnectorLength = "20px";
+        }
+        @*End:Hidden*@
+    }
+
+    public class ElectricitySource
+    {
+        public string Source { get; set; } = string.Empty;
+        public double Share { get; set; }
+    }
+
+    private List<ElectricitySource> ElectricityData = new()
+    {
+        new() { Source = "Coal",              Share = 33.0 },
+        new() { Source = "Gas",               Share = 21.8 },
+        new() { Source = "Hydro",             Share = 14.0 },
+        new() { Source = "Nuclear",           Share = 8.9 },
+        new() { Source = "Solar",             Share = 8.7 },
+        new() { Source = "Wind",              Share = 8.5 },
+        new() { Source = "Other Fossil",      Share = 2.6 },
+        new() { Source = "Bioenergy & Other", Share = 2.5 }
+    };
+}

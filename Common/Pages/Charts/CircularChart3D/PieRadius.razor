@@ -1,0 +1,85 @@
+@page "/circular-chart-3d/pie-radius"
+
+@using Syncfusion.Blazor
+@using Syncfusion.Blazor.Chart3D
+@*Hidden:Lines*@
+@using ThemeHelper
+@*End:Hidden*@
+@inject NavigationManager NavigationManager
+@*Hidden:Lines*@
+@inherits SampleBaseComponent
+
+@*End:Hidden*@
+<ActionDescription>
+<p>
+    This sample visualizes world regions by land area and population density in 2026 using a 3D pie chart with a different radius for each slice. The chart can be rotated and viewed from different angles by dragging with the mouse or by touch.
+  </p>
+<p>
+    In this example, you can see how to map the <code>Radius</code> property of the series to a data field so that each slice has its own radius. The slice size represents the land area, while the radius represents the population density. The <code>TooltipMappingName</code> property is used to show additional density information in the tooltip, and the legend is placed at the bottom of the chart.
+  </p>
+</ActionDescription>
+
+
+<div class="control-section" align="center">
+    <SfCircularChart3D Title="World Regions by Land Area and Population Density – 2026"
+                       Theme="@CurrentTheme"
+                       RotationAngle="15"
+                       Tilt="-15"
+                       EnableAnimation="false">
+        <CircularChart3DSeriesCollection>
+            <CircularChart3DSeries DataSource="@RegionData"
+                                   XName="@nameof(Region.Name)"
+                                   YName="@nameof(Region.AreaMillionSqKm)"
+                                   Radius="@nameof(Region.Radius)"
+                                   TooltipMappingName="@nameof(Region.DensityText)"
+                                   InnerRadius="20%">
+                <CircularChart3DDataLabelSettings Visible="true"
+                                                  Name="@nameof(Region.Label)"
+                                                  Position="@LabelPosition">
+                    <CircularChart3DDataLabelFont FontWeight="600" />
+                    <CircularChart3DConnector Length="20px" />
+                </CircularChart3DDataLabelSettings>
+            </CircularChart3DSeries>
+        </CircularChart3DSeriesCollection>
+        <CircularChart3DLegendSettings Visible="true"
+                                       Reverse="true" />
+        <CircularChart3DTooltipSettings Enable="true"
+                                        Format="<b>${point.x}</b><br/>Area: ${point.y} million km²<br/>Density: ${point.tooltip}" />
+    </SfCircularChart3D>
+</div>
+
+@code {
+    public Theme CurrentTheme { get; set; }
+    public CircularChart3DLabelPosition LabelPosition { get; set; } = CircularChart3DLabelPosition.Outside;
+
+    protected override void OnInitialized()
+    {
+        CurrentTheme = ThemeHelper.GetCurrentTheme(NavigationManager.Uri);
+        @*Hidden:Lines*@
+        if (SampleService != null && SampleService.IsDevice)
+        {
+            LabelPosition = CircularChart3DLabelPosition.Inside;
+        }
+        @*End:Hidden*@
+    }
+
+    public class Region
+    {
+        public string Name { get; set; } = string.Empty;
+        public double AreaMillionSqKm { get; set; }
+        public double Density { get; set; }
+        public string Radius { get; set; } = string.Empty;
+        public string Label { get; set; } = string.Empty;
+        public string DensityText => $"{Density} people/km²";
+    }
+
+    private List<Region> RegionData = new()
+    {
+        new() { Name = "Asia",             AreaMillionSqKm = 31.03, Density = 157, Radius = "170", Label = "Asia" },
+        new() { Name = "Africa",           AreaMillionSqKm = 29.65, Density = 53,  Radius = "132", Label = "Africa" },
+        new() { Name = "Europe",           AreaMillionSqKm = 22.13, Density = 34,  Radius = "122", Label = "Europe" },
+        new() { Name = "Latin America",    AreaMillionSqKm = 20.14, Density = 33,  Radius = "121", Label = "Latin America" },
+        new() { Name = "Northern America", AreaMillionSqKm = 18.65, Density = 21,  Radius = "113", Label = "Northern America" },
+        new() { Name = "Oceania",          AreaMillionSqKm = 8.49,  Density = 6,   Radius = "98",  Label = "Oceania" }
+    };
+}

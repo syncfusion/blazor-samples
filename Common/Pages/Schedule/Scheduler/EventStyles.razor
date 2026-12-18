@@ -1,0 +1,285 @@
+@page "/scheduler/event-styles"
+
+@using Syncfusion.Blazor.Schedule
+@using Syncfusion.Blazor.DropDowns
+@*Hidden:Lines*@
+@inherits SampleBaseComponent
+@*End:Hidden*@
+
+<ActionDescription>
+<p>
+    This demo showcases the different ways of styling the events that are displayed on Scheduler. The style of the events can be changed dynamically with the help of the <a href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Schedule.ScheduleEvents-1.html#Syncfusion_Blazor_Schedule_ScheduleEvents_1_EventRendered">EventRendered</a> event of the Scheduler.
+  </p>
+  <p>
+    In this demo, an event style (filled, bordered, traced, outlined, tonal, indented, rounded, line or dashed) can be selected from the property panel. The <code>EventRendered</code> event is used to apply the selected CSS class to the appointment elements, and <a href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Schedule.SfSchedule-1.html#Syncfusion_Blazor_Schedule_SfSchedule_1_RefreshEventsAsync">RefreshEventsAsync</a> re-applies the styling when the selection changes.
+  </p>
+  <p>
+    The event style changes only the appearance of the appointments. Their colors are bound to the <a href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Schedule.ScheduleResource-1.html#Syncfusion_Blazor_Schedule_ScheduleResource_1_ColorField">ColorField</a> of the resource, so each resource keeps its own color in every style.
+  </p>
+  <p>Looking for the full Blazor Scheduler component overview, features, pricing, and documentation? Visit our <a rel="noopener" target='_blank' href='https://www.syncfusion.com/scheduler-sdk/blazor-scheduler' aria-label="Navigate to the Blazor Scheduler FT page">Blazor Scheduler</a> component page.</p>
+</ActionDescription>
+
+
+<div class="col-lg-9 control-section">
+    <SfSchedule TValue="AppointmentData" @ref="ScheduleRef" CssClass="event-style" Width="100%" Height="650px" SelectedDate="@CurrentDate" SelectedDateChanged="@OnSelectedDateChange" @bind-CurrentView="@CurrentView">
+        <ScheduleEvents TValue="AppointmentData" EventRendered="OnEventRendered"></ScheduleEvents>
+        <ScheduleGroup Resources="@GroupData"></ScheduleGroup>
+        <ScheduleResources>
+            <ScheduleResource TItem="ResourceData" TValue="int" DataSource="@ResourceDataSource" Field="ResourceId" Title="Resource" Name="Resources" TextField="Text" IdField="Id" ColorField="EventColor"></ScheduleResource>
+        </ScheduleResources>
+        <ScheduleViews>
+            <ScheduleView Option="View.TimelineDay" StartHour="@StartHour" EndHour="@EndHour"></ScheduleView>
+            <ScheduleView Option="View.TimelineWeek" StartHour="@StartHour" EndHour="@EndHour"></ScheduleView>
+        </ScheduleViews>
+        <ScheduleTimeScale Enable="true" Interval="60" SlotCount="2"></ScheduleTimeScale>
+        <ScheduleEventSettings DataSource="@EventDataSource"></ScheduleEventSettings>
+    </SfSchedule>
+</div>
+<PropertyPanel ControlSecClass="col-lg-9">
+    <table id='property' class='property-panel-table' style="width: 100%;" title="Properties">
+        <tbody>
+            <tr style="height: 50px">
+                <td style="width: 100%">
+                    <div>
+                        <SfDropDownList TValue="string" TItem="EventStyleModel" Value="@EventStyle" ValueChanged="@OnEventStyleChange" DataSource="@EventStylesData" FloatLabelType="Syncfusion.Blazor.Inputs.FloatLabelType.Always" Placeholder="Event Style">
+                            <DropDownListFieldSettings Text="Text" Value="Value"></DropDownListFieldSettings>
+                        </SfDropDownList>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</PropertyPanel>
+
+@code{
+    private SfSchedule<AppointmentData>? ScheduleRef;
+    private View CurrentView { get; set; } = View.TimelineDay;
+    private DateTime CurrentDate { get; set; } = DateTime.Today;
+    private string EventStyle { get; set; } = "bordered";
+    private string StartHour { get; set; } = "07:00";
+    private string EndHour { get; set; } = "19:00";
+    private string[] GroupData { get; set; } = new string[] { "Resources" };
+
+    private List<AppointmentData> EventDataSource { get; set; } = new List<AppointmentData>();
+
+    private List<EventStyleModel> EventStylesData { get; set; } = new List<EventStyleModel>
+    {
+        new EventStyleModel { Text = "Filled", Value = "filled" },
+        new EventStyleModel { Text = "Bordered", Value = "bordered" },
+        new EventStyleModel { Text = "Traced", Value = "traced" },
+        new EventStyleModel { Text = "Outlined", Value = "outlined" },
+        new EventStyleModel { Text = "Tonal", Value = "tonal" },
+        new EventStyleModel { Text = "Indented", Value = "indented" },
+        new EventStyleModel { Text = "Rounded", Value = "rounded" },
+        new EventStyleModel { Text = "Line", Value = "line" },
+        new EventStyleModel { Text = "Dashed", Value = "dashed" }
+    };
+
+    private List<ResourceData> ResourceDataSource { get; set; } = new List<ResourceData>
+    {
+        new ResourceData { Text = "Angelo", Id = 1, EventColor = "#f44336", StyleColor = "red" },
+        new ResourceData { Text = "Celia", Id = 2, EventColor = "#2196F3", StyleColor = "blue" },
+        new ResourceData { Text = "Dan", Id = 3, EventColor = "#4CAF50", StyleColor = "green" },
+        new ResourceData { Text = "Emilia", Id = 4, EventColor = "#FF9800", StyleColor = "orange" },
+        new ResourceData { Text = "Gloria", Id = 5, EventColor = "#9C27B0", StyleColor = "purple" },
+        new ResourceData { Text = "Hitesh", Id = 6, EventColor = "#009688", StyleColor = "teal" }
+    };
+
+    protected override void OnInitialized()
+    {
+        CurrentDate = DateTime.Today;
+        EventDataSource = GetEventData();
+    }
+
+    private Task OnSelectedDateChange(DateTime value)
+    {
+        CurrentDate = value;
+        return Task.CompletedTask;
+    }
+
+    private List<AppointmentData> GetEventData()
+    {
+        List<AppointmentData> events = new List<AppointmentData>();
+        int id = 0;
+        void Add(string subject, int startHour, int startMinute, int endHour, int endMinute, int resourceId)
+        {
+            events.Add(new AppointmentData
+            {
+                Id = ++id,
+                Subject = subject,
+                StartTime = CurrentDate.AddHours(startHour).AddMinutes(startMinute),
+                EndTime = CurrentDate.AddHours(endHour).AddMinutes(endMinute),
+                ResourceId = resourceId
+            });
+        }
+        Add("Kick-off", 8, 0, 10, 0, 1);
+        Add("Design review", 11, 0, 13, 0, 1);
+        Add("Sprint planning", 9, 0, 11, 30, 2);
+        Add("Client call", 13, 0, 14, 30, 2);
+        Add("Workshop", 8, 30, 12, 0, 3);
+        Add("Retro", 14, 0, 16, 0, 3);
+        Add("Onboarding", 10, 0, 12, 0, 4);
+        Add("QA session", 13, 0, 15, 0, 4);
+        Add("Support", 9, 0, 12, 0, 5);
+        Add("Release prep", 15, 0, 17, 0, 5);
+        Add("Demo", 10, 30, 12, 0, 6);
+        Add("Planning", 14, 0, 16, 30, 6);
+        return events;
+    }
+
+    private void OnEventRendered(EventRenderedArgs<AppointmentData> args)
+    {
+        ApplyEventStyle(args);
+    }
+
+    private async Task OnEventStyleChange(string value)
+    {
+        EventStyle = value;
+        if (ScheduleRef != null)
+        {
+            await ScheduleRef.RefreshEventsAsync();
+        }
+    }
+
+    private void ApplyEventStyle(EventRenderedArgs<AppointmentData> args)
+    {
+        var data = args.Data;
+        string color = "blue";
+        if (data != null)
+        {
+            var resource = ResourceDataSource.Find(r => r.Id == data.ResourceId);
+            color = resource != null ? resource.StyleColor : "blue";
+        }
+
+        var classes = new List<string>();
+        args.Attributes ??= new Dictionary<string, object>();
+        if (args.Attributes.TryGetValue("class", out object? existing) && existing is string classValue && !string.IsNullOrEmpty(classValue))
+        {
+            classes.AddRange(classValue.Split(' ').Where(c => !string.IsNullOrEmpty(c) && !c.StartsWith("ev-style-", StringComparison.Ordinal) && !c.StartsWith("ev-color-", StringComparison.Ordinal)));
+        }
+        classes.Add("ev-style-" + EventStyle);
+        classes.Add("ev-color-" + color);
+
+        args.Attributes["class"] = string.Join(" ", classes);
+    }
+
+    public class AppointmentData
+    {
+        public int Id { get; set; }
+        public string? Subject { get; set; }
+        public DateTime StartTime { get; set; }
+        public DateTime EndTime { get; set; }
+        public int ResourceId { get; set; }
+        public string EventColor { get; set; } = string.Empty;
+        public string? RecurrenceRule { get; set; }
+        public int? RecurrenceID { get; set; }
+        public string? RecurrenceException { get; set; }
+    }
+
+    public class EventStyleModel
+    {
+        public string? Text { get; set; }
+        public string? Value { get; set; }
+    }
+
+    public class ResourceData
+    {
+        public string? Text { get; set; }
+        public int Id { get; set; }
+        public string EventColor { get; set; } = "#2196F3";
+        public string StyleColor { get; set; } = "blue";
+    }
+}
+
+<style>
+    /* ---------- resource colour palette ---------- */
+    .ev-color-red          { --c: #f44336; --c-text: #fff; }
+    .ev-color-blue         { --c: #2196f3; --c-text: #fff; }
+    .ev-color-green        { --c: #4caf50; --c-text: #fff; }
+    .ev-color-orange       { --c: #ff9800; --c-text: #222; }
+    .ev-color-purple       { --c: #9c27b0; --c-text: #fff; }
+    .ev-color-teal         { --c: #009688; --c-text: #fff; }
+
+    /* ---------- shared appointment reset ---------- */
+    .e-schedule.event-style .e-appointment[class*='ev-style-'] {
+        --c-dark: color-mix(in srgb, var(--c) 55%, #000);
+        --c-tint: color-mix(in srgb, var(--c) 20%, #fff);
+        border: 0;
+        box-shadow: none;
+        border-radius: 3px;
+    }
+    .e-schedule.event-style .e-appointment[class*='ev-style-'] .e-subject,
+    .e-schedule.event-style .e-appointment[class*='ev-style-'] .e-time { color: inherit; }
+
+    /* filled: solid fill */
+    .e-schedule.event-style .e-appointment.ev-style-filled { background: var(--c); color: var(--c-text); }
+
+    /* bordered: tint fill + thick left border */
+    .e-schedule.event-style .e-appointment.ev-style-bordered {
+        background: var(--c-tint) !important; color: #222; border-left: 5px solid var(--c) !important;
+    }
+
+    /* traced: tint fill + thin border */
+    .e-schedule.event-style .e-appointment.ev-style-traced {
+        background: var(--c-tint) !important; color: var(--c-dark); border: 1px solid var(--c) !important;
+    }
+
+    /* outlined: transparent fill + 2px outline */
+    .e-schedule.event-style .e-appointment.ev-style-outlined {
+        background: transparent !important; color: var(--c-dark); border: 2px solid var(--c) !important;
+    }
+
+    /* tonal: soft tint of the resource color */
+    .e-schedule.event-style .e-appointment.ev-style-tonal { background: var(--c-tint) !important; color: var(--c-dark); }
+
+    /* indented: tinted fill pressed into the row */
+    .e-schedule.event-style .e-appointment.ev-style-indented {
+        background: var(--c-tint) !important; color: var(--c-dark);
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, .3), inset 4px 0 0 var(--c);
+    }
+
+    /* rounded: solid pill */
+    .e-schedule.event-style .e-appointment.ev-style-rounded {
+        background: var(--c) !important; color: var(--c-text); border-radius: 14px;
+    }
+
+    /* line: transparent background, coloured line at bottom */
+    .e-schedule.event-style .e-appointment.ev-style-line {
+        background: transparent !important; color: #222; border-radius: 0;
+        box-shadow: inset 0 -4px 0 var(--c);
+    }
+
+    /* dashed: tinted fill + dashed outline */
+    .e-schedule.event-style .e-appointment.ev-style-dashed {
+        background: var(--c-tint) !important; color: var(--c-dark); border: 2px dashed var(--c) !important;
+    }
+
+     /* 2px gap between adjacent appointments (not applied to the drag/resize clone) */
+    .e-schedule.event-style .e-appointment[class*='ev-style-']:not(.e-schedule-event-clone) { clip-path: inset(0 2px 0 0); }
+    .e-schedule.event-style .e-appointment.ev-style-traced:not(.e-schedule-event-clone),
+    .e-schedule.event-style .e-appointment.ev-style-outlined:not(.e-schedule-event-clone),
+    .e-schedule.event-style .e-appointment.ev-style-dashed:not(.e-schedule-event-clone) { border-right-width: 4px !important; }
+
+    /* drag/resize clone: back to the original borders, so all four sides show */
+    .e-schedule.event-style .e-appointment.e-schedule-event-clone.ev-style-traced   { border: 1px solid var(--c) !important; }
+    .e-schedule.event-style .e-appointment.e-schedule-event-clone.ev-style-outlined { border: 2px solid var(--c) !important; }
+    .e-schedule.event-style .e-appointment.e-schedule-event-clone.ev-style-dashed   { border: 2px dashed var(--c) !important; }
+    /* keep the selection state visible */
+    .e-schedule.event-style .e-appointment.e-appointment-border { outline: 2px solid #000; outline-offset: 2px; }
+
+    /* While dragging/resizing, the scheduler adds an inline "border: 0px" to the clone; re-apply the selected style on it. */
+    .e-schedule.event-style .e-appointment.e-schedule-event-clone.ev-style-bordered { border: 0 !important; border-left: 5px solid var(--c) !important; }
+    .e-schedule.event-style .e-appointment.e-schedule-event-clone.ev-style-traced { border: 1px solid var(--c) !important; }
+    .e-schedule.event-style .e-appointment.e-schedule-event-clone.ev-style-outlined { border: 2px solid var(--c) !important; }
+    .e-schedule.event-style .e-appointment.e-schedule-event-clone.ev-style-dashed { border: 2px dashed var(--c) !important; }
+    .e-schedule.event-style .e-appointment.e-schedule-event-clone.ev-style-filled { background: var(--c) !important; color: var(--c-text); }
+    .e-schedule.event-style .e-appointment.e-schedule-event-clone.ev-style-indented { box-shadow: inset 0 2px 5px rgba(0,0,0,.3), inset 4px 0 0 var(--c) !important; }
+    .e-schedule.event-style .e-appointment.e-schedule-event-clone.ev-style-line { box-shadow: inset 0 -4px 0 var(--c) !important; }
+
+    /* line style has a transparent background, so keep the theme text color (visible in dark themes). */
+    .e-schedule.event-style .e-appointment.ev-style-line,
+    .e-dark-mode .e-schedule.event-style .e-appointment.ev-style-line {
+        color: inherit !important;
+    }
+
+</style>

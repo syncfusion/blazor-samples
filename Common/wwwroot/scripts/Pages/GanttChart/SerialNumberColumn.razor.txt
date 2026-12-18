@@ -1,0 +1,106 @@
+@page "/gantt-chart/serial-number-column"
+
+@using Syncfusion.Blazor.Gantt
+@using BlazorDemos.Pages.GanttChart.Data
+
+@*Hidden:Lines*@
+@inject SampleService SampleService
+@implements IDisposable
+@*End:Hidden*@
+
+<ActionDescription>
+	<p>
+		This example demonstrates automatic Serial Number generation in the <a class="e-gantt-serialnumber-reference-link" aria-label="Navigate to the Syncfusion Blazor Gantt Chart component"
+		   href="https://www.syncfusion.com/gantt-sdk/blazor-gantt-chart" target="_blank" rel="noopener">Blazor Gantt Chart</a>.
+		The sample uses an employee onboarding workflow that showcases hierarchical tasks, task dependencies, and expand/collapse functionality.
+	</p>
+	<p>
+		Enable the feature by setting <a class="e-gantt-serialnumber-reference-link" aria-label="Navigate to the EnableSerialNumber property reference of the Gantt chart component" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Gantt.SfGantt-1.html#Syncfusion_Blazor_Gantt_SfGantt_1_Columns" target="_blank" rel="noopener">EnableSerialNumber</a>. Serial numbers are generated automatically based on the displayed row order and are shown in a dedicated frozen column.
+	</p>
+	<p>
+		The numbering is automatically refreshed when row positions change due to actions such as expanding or collapsing records, adding or deleting tasks, row drag-and-drop operations, and data updates.
+	</p>
+	<p>
+		For more details, refer to the
+		<a class="e-gantt-serialnumber-reference-link" aria-label="Navigate to the documentation for the columns in the Gantt chart component"
+		   href="https://help.syncfusion.com/gantt-sdk/blazor/gantt-chart/columns" target="_blank" rel="noopener">Documentation</a>.
+	</p>
+</ActionDescription>
+
+<div class="control-section e-gantt-serialnumber-sample">
+	<SfGantt @ref="GanttInstance" DataSource="@TaskCollection" Height="550px" Width="100%" EnableSerialNumber="true" FrozenColumns="2" TreeColumnIndex="2"
+			 GridLines="GridLine.Both" HighlightWeekends="true" AllowSelection="true" AllowRowDragAndDrop="true" AllowResizing="true"
+			 ProjectStartDate="@(new DateTime(2025, 3, 30))" ProjectEndDate="@(new DateTime(2025, 7, 4))" ScrollToTaskbarOnClick="true" Toolbar="@ToolbarItems">
+		<GanttTaskFields Id="TaskId" Name="TaskName" StartDate="StartDate" EndDate="EndDate" Duration="Duration"
+						 ParentID="ParentId" Dependency="Predecessor" Progress="Progress">
+		</GanttTaskFields>
+		<GanttColumns>
+			<GanttColumn Field="TaskId" HeaderText="Task ID" Visible="false"></GanttColumn>
+			<GanttColumn Field="TaskName" HeaderText="Task Name" Width="280"></GanttColumn>
+			<GanttColumn Field="StartDate" HeaderText="Start Date" Width="140"></GanttColumn>
+			<GanttColumn Field="Duration" HeaderText="Duration" Width="130"></GanttColumn>
+			<GanttColumn Field="Progress" HeaderText="Progress" Width="130"></GanttColumn>
+		</GanttColumns>
+		<GanttEditSettings AllowAdding="true" AllowDeleting="true" AllowEditing="true" AllowTaskbarEditing="true" ShowDeleteConfirmDialog="true" />
+		<GanttSplitterSettings ColumnIndex="3"></GanttSplitterSettings>
+		<GanttLabelSettings RightLabel="TaskName" TValue="SerialNumberColumnData.TaskData"></GanttLabelSettings>
+	</SfGantt>
+</div>
+@*Hidden:Lines*@
+@code {
+	protected override void OnInitialized()
+	{
+		if (SampleService != null) 
+		{ 
+			SampleService.TouchMousePreferenceChanged += OnTouchMousePreferenceChanged;
+		}
+	}
+	
+	private async void OnTouchMousePreferenceChanged()
+	{
+		if (GanttInstance == null)
+		{
+			return;
+		}
+		await GanttInstance.RefreshAsync();
+		await GanttInstance.CallStateHasChangedAsync();
+	}
+#if WASM
+	private bool _disposed;
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (!firstRender || _disposed || GanttInstance == null)
+		{
+			return;
+		}
+
+		await Task.Delay(30);
+
+		if (_disposed || GanttInstance == null)
+		{
+			return;
+		}
+
+		await GanttInstance.RefreshAsync().ConfigureAwait(true);
+	}
+#endif
+	public void Dispose()
+	{
+#if WASM
+		_disposed = true;
+#endif
+		SampleService.TouchMousePreferenceChanged -= OnTouchMousePreferenceChanged;
+	}
+}
+<style>
+	.container-fluid {
+		padding: 0px !important;
+	}
+
+	.e-bigger .e-dialog,
+	.e-bigger .e-dlg-overlay {
+		transform: translateZ(0);
+	}
+</style>
+@*End:Hidden*@
+

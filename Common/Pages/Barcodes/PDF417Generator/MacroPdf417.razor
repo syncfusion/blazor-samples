@@ -1,0 +1,519 @@
+@page "/barcodes/macro-pdf417"
+
+@using Syncfusion.Blazor.BarcodeGenerator
+@using Syncfusion.Blazor.Inputs
+@using Syncfusion.Blazor.Buttons
+@using Syncfusion.Blazor.DropDowns
+@*Hidden:Lines*@
+@inherits SampleBaseComponent;
+@*End:Hidden*@
+
+<ActionDescription>
+<p>
+        This sample demonstrates how to generate a Macro PDF417 barcode using the <code><a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.BarcodeGenerator.SfPdf417Generator.html" aria-label="SfPdf417Generator">SfPdf417Generator</a></code> component. Macro PDF417 enables large datasets to be split across multiple linked barcode segments, making it suitable for document management, shipping manifests, and archival applications.
+  </p>
+  <p>
+    Customize the barcode with the following options:
+  </p>
+   <ul>
+    <li><strong>Content:</strong> Modify the <code><a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.BarcodeGenerator.SfPdf417Generator.html#Syncfusion_Blazor_BarcodeGenerator_SfPdf417Generator_Value" aria-label="Value">Value</a></code> property to update the encoded barcode data.</li>
+    <li><strong>Size:</strong> Adjust <code><a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.BarcodeGenerator.SfPdf417Generator.html#Syncfusion_Blazor_BarcodeGenerator_SfPdf417Generator_Width" aria-label="Width">Width</a></code> and <code><a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.BarcodeGenerator.SfPdf417Generator.html#Syncfusion_Blazor_BarcodeGenerator_SfPdf417Generator_Height" aria-label="Height">Height</a></code> to control the barcode dimensions.</li>
+    <li><strong>Colors:</strong> Customize the barcode appearance using the <code><a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.BarcodeGenerator.SfPdf417Generator.html#Syncfusion_Blazor_BarcodeGenerator_SfPdf417Generator_BackgroundColor" aria-label="BackgroundColor">BackgroundColor</a></code> and <code><a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.BarcodeGenerator.SfPdf417Generator.html#Syncfusion_Blazor_BarcodeGenerator_SfPdf417Generator_ForeColor" aria-label="ForeColor">ForeColor</a></code> properties.</li>
+    <li><strong>Text Display:</strong> Use the <code><a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.BarcodeGenerator.Pdf417DisplayText.html#Syncfusion_Blazor_BarcodeGenerator_Pdf417DisplayText_Visibility" aria-label="Visibility">Visibility</a></code> property to show or hide the human-readable barcode text.</li>
+    <li><strong>Spacing:</strong> Configure <code><a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.BarcodeGenerator.Pdf417DisplayText.html#Syncfusion_Blazor_BarcodeGenerator_Pdf417DisplayText_Margin" aria-label="Margin">Margin</a></code> properties (left, right, top, and bottom) around the barcode.</li>
+    <li><strong>Text Alignment:</strong> Set the display text <code><a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.BarcodeGenerator.Pdf417DisplayText.html#Syncfusion_Blazor_BarcodeGenerator_Pdf417DisplayText_Position" aria-label="Position">Position</a></code> (top or bottom) and <code><a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.BarcodeGenerator.Pdf417DisplayText.html#Syncfusion_Blazor_BarcodeGenerator_Pdf417DisplayText_Alignment" aria-label="Alignment">Alignment</a></code> (center, left, or right).</li>
+    <li><strong>Export:</strong> Use the <code><a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.BarcodeGenerator.SfPdf417Generator.html#Syncfusion_Blazor_BarcodeGenerator_SfPdf417Generator_Export_System_String_Syncfusion_Blazor_BarcodeGenerator_BarcodeExportType_" aria-label="Download">Download</a></code> button to export the generated barcode as an image.</li>
+  </ul>
+</ActionDescription>
+
+<div style="@CenterControlStyle">
+<div class="col-lg-9 control-section">
+    <div class="center">
+        <div class="centercontrol" style="@CenterControlStyle">
+            <SfPdf417Generator @ref="@sfPdf417Generator" Width="@barcodeWidth" Height="@barcodeHeight" CompactionMode="@encodingMode" ErrorCorrectionLevel="@errorLevel" Rows="@rows" Columns="@columns" RowHeight="@rowHeightIndex" Value="@barcodeValue" BackgroundColor="@backgroundColor" ForeColor="@foreColor" OnValidationFailed="@OnValidationFailed">
+                <Pdf417DisplayText Text="@displayTextValue" Alignment="@textAlignment" Position="@textPosition" Visibility="@textVisibility">
+                    <Pdf417TextMargin Top="@topTextMargin" Bottom="@bottomTextMargin"></Pdf417TextMargin>
+                </Pdf417DisplayText>
+                <Pdf417Margin Left="@leftMargin" Top="@topMargin" Right="@rightMargin" Bottom="@bottomMargin"></Pdf417Margin>
+                @for (int i = 0; i < segmentCount; i++)
+                {
+                    <Pdf417MacroSettings FileName="@fileName" IsLastSegment="@(i == segmentCount - 1)"></Pdf417MacroSettings>
+                }
+            </SfPdf417Generator>
+        </div>
+    </div>
+    <div class="allowedText">
+            <span style="font-weight: 600;"> Allowed input characters:</span> Macro PDF417 supports text, numeric, and binary data. Messages are split across multiple linked segments. PDF417 symbols encode text and binary data (ASCII and extended characters) with a selectable compaction mode. Use Numeric mode only for digits.
+    </div>
+</div>
+<PropertyPanel ControlSecClass="col-lg-9" CollapseChanged="HandlePanelCollapseChangedAsync" InitialRefresh="HandlePanelInitialRefreshAsync">
+    <div class="property-panel-header">
+        Appearance
+    </div>
+    <div id="propertypanel">
+        @if (!string.IsNullOrEmpty(validationMessage))
+        {
+            <div class="property-section-content" role="alert" style="color: red; font-size:14px; font-weight: 600; margin-top:15px">@validationMessage</div>
+        }
+        <div class="property-section-content">
+            <div class="row sb-child-row">
+                <div class="col-xs-2 top barcode-panel-left">
+                    Value
+                </div>
+                <div class="col-xs-10">
+                    <SfTextBox Value="@barcodeValue" OnInput="@BarcodeValueChange" Width="103%"></SfTextBox>
+                </div>
+            </div>
+            <div class="row sb-child-row">
+                <div>
+                    <div class="col-xs-2 top barcode-panel-left">
+                        Width
+                    </div>
+                    <div class="col-xs-4 barcode-panel-left">
+                        <SfNumericTextBox TValue="double" Value="@width" Format="n0" Decimals=0 Min=150 Max="400" Step=2 Width="110%">
+                            <NumericTextBoxEvents TValue="double" ValueChange="BarcodeWidthChanged" />
+                        </SfNumericTextBox>
+                    </div>
+                </div>
+                <div>
+                    <div class="col-xs-2 top barcode-panel-left">
+                        Height
+                    </div>
+                    <div class="col-xs-4 barcode-panel-left">
+                        <SfNumericTextBox TValue="double" Value="@height" Format="n0" Decimals=0 Min=100 Max="350" Step=2 Width="110%">
+                            <NumericTextBoxEvents TValue="double" ValueChange="BarcodeHeightChanged" />
+                        </SfNumericTextBox>
+                    </div>
+                </div>
+            </div>
+            <div class="row sb-child-row">
+                <div>
+                    <div class="col-xs-2 top barcode-panel-left">
+                        Rows
+                    </div>
+                    <div class="col-xs-4 barcode-panel-left">
+                        <SfNumericTextBox TValue="int" Value="@rows" Format="n0" Decimals=0 Min=3 Max=30 Step=1 Width="110%">
+                            <NumericTextBoxEvents TValue="int" ValueChange="RowsChanged" />
+                        </SfNumericTextBox>
+                    </div>
+                </div>
+                <div>
+                    <div class="col-xs-2 top barcode-panel-left">
+                        Columns
+                    </div>
+                    <div class="col-xs-4 barcode-panel-left">
+                        <SfNumericTextBox TValue="int" Value="@columns" Format="n0" Decimals=0 Min=4 Max=30 Step=1 Width="110%">
+                            <NumericTextBoxEvents TValue="int" ValueChange="ColumnsChanged" />
+                        </SfNumericTextBox>
+                    </div>
+                </div>
+            </div>
+            <div class="row sb-child-row">
+                <div>
+                    <div class="col-xs-2 top barcode-panel-left">
+                        Row Height
+                    </div>
+                    <div class="col-xs-4 barcode-panel-left">
+                        <SfNumericTextBox TValue="int" Value="@rowHeightIndex" Format="n0" Decimals=0 Min=3 Max=10 Step=1 Width="110%">
+                            <NumericTextBoxEvents TValue="int" ValueChange="RowHeightIndexChanged" />
+                        </SfNumericTextBox>
+                    </div>
+                </div>
+                 <div>
+                    <div class="col-xs-2 top barcode-panel-left">
+                        Encoding
+                    </div>
+                    <div class="col-xs-4 barcode-panel-left">
+                        <SfDropDownList TValue="string" TItem="string" Value="@encodingMode.ToString()" DataSource="@encodingModes" Width="110%">
+                            <DropDownListEvents TValue="string" TItem="string" ValueChange="EncodingModeChanged"></DropDownListEvents>
+                        </SfDropDownList>
+                    </div>
+                </div>
+            </div>
+            <div class="row sb-child-row">
+                <div style="margin-bottom: 2px;">
+                    <div class="col-xs-2 top barcode-panel-left" style="margin-top: 2px;">
+                        BG Color
+                    </div>
+                    <div class="col-xs-4 barcode-panel-left">
+                        <SfColorPicker @bind-Value="@backgroundColor" ValueChange="BackgroundColorChange"></SfColorPicker>
+                    </div>
+                </div>
+                <div style="margin-bottom: 2px;">
+                    <div class="col-xs-2 top barcode-panel-left" style="margin-top: 2px;">
+                        FG Color
+                    </div>
+                    <div class="col-xs-4 barcode-panel-left">
+                        <SfColorPicker @bind-Value="@foreColor" ValueChange="ForeColorChange"></SfColorPicker>
+                    </div>
+                </div>
+            </div>            
+            <div class="row sb-child-row">
+                <div>
+                    <div class="col-xs-2 top barcode-panel-left" style="margin-top: 2px;">
+                        Error Correction
+                    </div>
+                    <div class="col-xs-10">
+                        <SfDropDownList TValue="string" TItem="string" Value="@errorLevel.ToString()" DataSource="@errorLevels" Width="103%">
+                            <DropDownListEvents TValue="string" TItem="string" ValueChange="ErrorLevelChanged"></DropDownListEvents>
+                        </SfDropDownList>
+                    </div>
+                </div>
+            </div>
+            <div class="row sb-child-row">
+                <div class="col-xs-2 top barcode-panel-left" style="margin-top: 2px;">
+                    Text Visible
+                </div>
+                <div class="col-xs-4 barcode-panel-left">
+                    <SfCheckBox Checked="@textVisibility" ValueChange="TextVisibilityChange" TChecked="bool"></SfCheckBox>
+                </div>
+            </div>
+            <div class="property-panel-header property-panel-table">
+                Text Properties
+            </div>
+            <div class="row sb-child-row">
+                <div>
+                    <div class="col-xs-2 top barcode-panel-left">
+                        Top
+                    </div>
+                    <div class="col-xs-4 barcode-panel-left">
+                        <SfNumericTextBox TValue="double" Value="@topTextMargin" Format="n0" Decimals=0 Min=-10 Max=30 Step=1 Width="110%">
+                            <NumericTextBoxEvents TValue="double" ValueChange="TopTextMarginChanged" />
+                        </SfNumericTextBox>
+                    </div>
+                </div>
+                <div>
+                    <div class="col-xs-2 top barcode-panel-left">
+                        Bottom
+                    </div>
+                    <div class="col-xs-4 barcode-panel-left">
+                        <SfNumericTextBox TValue="double" Value="@bottomTextMargin" Format="n0" Decimals=0 Min=-10 Max=30 Step=1 Width="110%">
+                            <NumericTextBoxEvents TValue="double" ValueChange="BottomTextMarginChanged" />
+                        </SfNumericTextBox>
+                    </div>
+                </div>
+            </div>
+            <div class="row sb-child-row">
+                <div>
+                    <div class="col-xs-2 top barcode-panel-left">
+                        Position
+                    </div>
+                    <div class="col-xs-4 barcode-panel-left">
+                        <SfDropDownList TValue="@string" TItem="@PositionOfText" @bind-Enabled="bind" @bind-Value="@positionText" DataSource="@positionOfText" Width="110%">
+                            <DropDownListFieldSettings Value="Position" Text="Position"></DropDownListFieldSettings>
+                            <DropDownListEvents TValue="string" TItem="PositionOfText" ValueChange="TextPositionChanged"></DropDownListEvents>
+                        </SfDropDownList>
+                    </div>
+                </div>
+                <div>
+                    <div class="col-xs-2 top barcode-panel-left">
+                        Align
+                    </div>
+                    <div class="col-xs-4 barcode-panel-left">
+                        <SfDropDownList TValue="@string" @bind-Enabled="bind" TItem="@TextAlignment" @bind-Value="@aligntext" DataSource="@TextAlign" Width="110%">
+                            <DropDownListEvents TItem="TextAlignment" TValue="string" ValueChange="@TextAlignChanged"></DropDownListEvents>
+                            <DropDownListFieldSettings Text="Align" Value="Align"></DropDownListFieldSettings>
+                        </SfDropDownList>
+                    </div>
+                </div>
+            </div>
+            <div class="row sb-child-row">
+                <div class="col-xs-2 top barcode-panel-left" style="margin-top: 2px;">
+                    Display Text
+                </div>
+                <div class="col-xs-10">
+                    <SfTextBox Value="@displayTextValue" OnInput="@DsiplayTextValueChange" Width="103%"></SfTextBox>
+                </div>
+            </div>
+            <div class="property-panel-header property-panel-table">
+                Macro Segments
+            </div>
+            <div class="row sb-child-row">
+                <div>
+                    <div class="col-xs-2 top barcode-panel-left">
+                        Count
+                    </div>
+                    <div class="col-xs-4 barcode-panel-left">
+                        <SfNumericTextBox TValue="int" Value="@segmentCount" Format="n0" Decimals=0 Min=2 Max=6 Step=1 Width="110%">
+                            <NumericTextBoxEvents TValue="int" ValueChange="SegmentCountChanged" />
+                        </SfNumericTextBox>
+                    </div>
+                </div>
+            </div>
+            <div class="row sb-child-row" style="padding-top:20px">
+                <div class="col-xs-4 barcode-panel-left">
+                    <SfButton @onclick="Export" Content="Download" iconCss="e-icons e-download"></SfButton>
+                </div>
+            </div>
+        </div>
+    </div>
+</PropertyPanel>
+</div>
+
+<style>
+    .centercontrol {
+        margin: 0 auto;
+        width: 100%;
+        max-width: 100%;
+        min-height: 360px;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .allowedText {
+        margin: 14px 0 0;
+        width: 100%;
+        height: auto;
+        box-sizing: border-box;
+        padding: 0 16px;
+    }
+
+    .center {
+        margin: 14px 0 0;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        border: 2px solid lightgray;
+        box-sizing: border-box;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .top {
+    margin-top: 10px;
+    }
+
+    .sb-child-row {
+    margin-top: 8px;
+    }
+
+    .col-xs-2 {
+    width: 16.66666667%;
+    }
+
+    .row {
+    margin-left: 0px;
+    margin-right: 0px;
+    display: block;
+    padding-top: 10px;
+    }
+    .property-panel-header {
+        padding-bottom: 0px;
+    }
+
+    .property-section {
+    padding-bottom: 20px;
+    height: 740px;
+    padding-right: 0px;
+    display: inline-block;
+    }
+
+    @@media screen and (max-width: 570px)
+    {
+    .centercontrol{
+    width: 60%;
+    padding-left: 0px;
+    }
+    }
+</style>
+
+@code
+{
+    string barcodeValue = "PATIENT-ID:987654321|NAME:JOHN DOE|DOB:1985-06-15|POLICY:INS-2026-458721|CLAIM:CLM-789456123|PROVIDER:CITY MEDICAL CENTER|VISIT:2026-12-08|PART:1-OF-4";
+    string displayTextValue = "Medical Record";
+    double width = 400;
+    double height = 350;
+    string barcodeWidth = "400px";
+    string barcodeHeight = "350px";
+    bool textVisibility = true;
+    string backgroundColor = "#FFFFFF";
+    string foreColor = "#000000";
+    double leftMargin = 10;
+    double rightMargin = 10;
+    double topMargin = 10;
+    double bottomMargin = 10;
+    double topTextMargin = 0;
+    double bottomTextMargin = 0;
+    int rows = 0;
+    int columns = 0;
+    int rowHeightIndex = 0;
+    Pdf417CompactionMode encodingMode = Pdf417CompactionMode.Auto;
+    Pdf417ErrorCorrectionLevel errorLevel = Pdf417ErrorCorrectionLevel.Auto;
+    private List<string> encodingModes = new List<string>() { "Auto", "Text", "Numeric", "Byte" };
+    private List<string> errorLevels = new List<string>() { "Auto", "Level0", "Level1", "Level2", "Level3", "Level4", "Level5", "Level6", "Level7", "Level8" };
+    const string fileName = "123456";
+    int segmentCount = 3;
+    private void SegmentCountChanged(Syncfusion.Blazor.Inputs.ChangeEventArgs<int> args)
+    {
+        validationMessage = string.Empty;
+        segmentCount = args.Value;
+    }
+    bool bind = true;
+    string validationMessage = string.Empty;
+    TextPosition textPosition = TextPosition.Bottom;
+    string positionText = "Bottom";
+    string aligntext = "Center";
+    SfPdf417Generator? sfPdf417Generator;
+    private bool isPropertyPanelExpanded;
+    public class PositionOfText
+    {
+        public string? Position { get; set; }
+    }
+    private List<PositionOfText> positionOfText = new List<PositionOfText>() {
+    new PositionOfText() { Position = "Top" },
+    new PositionOfText() { Position = "Bottom" },
+    };
+    Alignment textAlignment = Alignment.Center;
+    public class TextAlignment
+    {
+        public string? Align { get; set; }
+    }
+    private List<TextAlignment> TextAlign = new List<TextAlignment>() {
+    new TextAlignment() { Align = "Left" },
+    new TextAlignment() { Align = "Right" },
+    new TextAlignment() { Align = "Center"}
+    };
+    private void BarcodeValueChange(ChangeEventArgs args)
+    {
+        barcodeValue = args.Value!.ToString()!;
+        validationMessage = string.Empty;
+    }
+    private void OnValidationFailed(ValidationFailedEventArgs args)
+    {
+        validationMessage = args.Message;
+    }
+    private void DsiplayTextValueChange(ChangeEventArgs args)
+    {
+        displayTextValue = args.Value!.ToString()!;
+    }
+    private void BarcodeWidthChanged(Syncfusion.Blazor.Inputs.ChangeEventArgs<double> args)
+    {
+        validationMessage = string.Empty;
+        barcodeWidth = args.Value.ToString() + "px";
+        width = args.Value;
+    }
+    private void BarcodeHeightChanged(Syncfusion.Blazor.Inputs.ChangeEventArgs<double> args)
+    {
+        validationMessage = string.Empty;
+        barcodeHeight = args.Value.ToString() + "px";
+        height = args.Value;
+    }
+    private void TextVisibilityChange(Syncfusion.Blazor.Buttons.ChangeEventArgs<bool> args)
+    {
+        if (args.Checked)
+            textVisibility = true;
+        else
+            textVisibility = false;
+    }
+    public void BackgroundColorChange(ColorPickerEventArgs args)
+    {
+        backgroundColor = args.CurrentValue!.Hex!.ToString();
+    }
+    public void ForeColorChange(ColorPickerEventArgs args)
+    {
+        foreColor = args.CurrentValue!.Hex!.ToString();
+    }
+    public void TopMarginChanged(Syncfusion.Blazor.Inputs.ChangeEventArgs<double> args)
+    {
+        topMargin = args.Value;
+    }
+    public void BottomMarginChanged(Syncfusion.Blazor.Inputs.ChangeEventArgs<double> args)
+    {
+        bottomMargin = args.Value;
+    }
+    public void LeftMarginChanged(Syncfusion.Blazor.Inputs.ChangeEventArgs<double> args)
+    {
+        leftMargin = args.Value;
+    }
+    public void RightMarginChanged(Syncfusion.Blazor.Inputs.ChangeEventArgs<double> args)
+    {
+        rightMargin = args.Value;
+    }
+    public void TopTextMarginChanged(Syncfusion.Blazor.Inputs.ChangeEventArgs<double> args)
+    {
+        topTextMargin = args.Value;
+    }
+    public void BottomTextMarginChanged(Syncfusion.Blazor.Inputs.ChangeEventArgs<double> args)
+    {
+        bottomTextMargin = args.Value;
+    }
+    private void TextPositionChanged(ChangeEventArgs<string, PositionOfText> args)
+    {
+        switch(args.Value)
+        {
+            case "Top":
+                textPosition = TextPosition.Top;
+                break;
+            case "Bottom":
+                textPosition = TextPosition.Bottom;
+                break;
+        }
+    }
+    private void TextAlignChanged(ChangeEventArgs<string, TextAlignment> args)
+    {
+        switch(args.Value)
+        {
+            case "Left":
+                textAlignment = Alignment.Left;
+                break;
+            case "Right":
+                textAlignment = Alignment.Right;
+                break;
+            case "Center":
+                textAlignment = Alignment.Center;
+                break;
+        }
+    }
+    private void RowsChanged(Syncfusion.Blazor.Inputs.ChangeEventArgs<int> args)
+    {
+        rows = args.Value;
+        validationMessage = string.Empty;
+    }
+    private void ColumnsChanged(Syncfusion.Blazor.Inputs.ChangeEventArgs<int> args)
+    {
+        columns = args.Value;
+        validationMessage = string.Empty;
+    }
+    private void RowHeightIndexChanged(Syncfusion.Blazor.Inputs.ChangeEventArgs<int> args)
+    {
+        rowHeightIndex = args.Value;
+        validationMessage = string.Empty;
+    }
+    private void EncodingModeChanged(ChangeEventArgs<string, string> args)
+    {
+        validationMessage = string.Empty;
+        if (Enum.TryParse<Pdf417CompactionMode>(args.Value, out var mode))
+            encodingMode = mode;
+    }
+    private void ErrorLevelChanged(ChangeEventArgs<string, string> args)
+    {
+        validationMessage = string.Empty;
+        if (Enum.TryParse<Pdf417ErrorCorrectionLevel>(args.Value, out var level))
+            errorLevel = level;
+    }
+    private void Export()
+    {
+        if (sfPdf417Generator != null)
+        {
+            sfPdf417Generator.Export("MacroPDF417", BarcodeExportType.JPG);
+        }
+    }
+
+    private string CenterControlStyle => isPropertyPanelExpanded ? "min-height: 740px;" : "min-height: 360px;";
+
+    public void HandlePanelInitialRefreshAsync()
+    {
+        isPropertyPanelExpanded = false;
+    }
+
+    public void HandlePanelCollapseChangedAsync(bool isExpanded)
+    {
+        isPropertyPanelExpanded = isExpanded;
+    }
+}

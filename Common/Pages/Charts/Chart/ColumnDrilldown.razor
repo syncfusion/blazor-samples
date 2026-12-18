@@ -1,0 +1,451 @@
+@page "/chart/column-drilldown"
+
+@using Syncfusion.Blazor
+@*Hidden:Lines*@
+@using ThemeHelper
+@*End:Hidden*@
+@using PointRender
+@using Syncfusion.Blazor.Charts
+@inject NavigationManager NavigationManager
+@*Hidden:Lines*@
+@inherits SampleBaseComponent
+@*End:Hidden*@
+
+<ActionDescription>
+<p>
+    This sample demonstrates native drill-down in a column chart using <code>ChartDrillSettings</code> and <code>DrillDownField</code>, visualizing November 2026 U.S. nonfarm payroll employment across selected industry sectors and their component industries.
+  </p>
+  <p>
+    Click any sector column to drill down into its industry-level employment breakdown, and use the built-in breadcrumb navigation to return to the sector overview.
+  </p>
+  <p>
+    Tooltip is enabled in this example. To see the tooltip in action, hover over a point or tap on a point in touch-enabled devices.
+  </p>
+  <p>
+    <strong>See also:</strong>
+  </p>
+  <ul>
+    <li><a target="_blank" rel="noopener" href="https://blazor.syncfusion.com/documentation/chart/chart-types/column" aria-label="Navigate to the documentation for column chart">Chart - Column Series</a></li>
+  </ul>
+</ActionDescription>
+
+<div class="control-section" align='center'>
+    <SfChart Title="U.S. Nonfarm Employment by Selected Industries, November 2026" SubTitle="Source: bls.gov | Seasonally adjusted, preliminary | Click a column to see its industries" Theme="@Theme" Width="@Width">
+        <ChartTitleStyle TextOverflow="TextOverflow.Wrap"></ChartTitleStyle>
+        <ChartSubTitleStyle TextOverflow="TextOverflow.Wrap"></ChartSubTitleStyle>
+        <ChartArea>
+            <ChartAreaBorder Width="0"></ChartAreaBorder>
+        </ChartArea>
+        <ChartDrillSettings Enable="true" />
+        <ChartBreadcrumbSettings RootText="Employment" Separator="›" SeparatorPadding="8" HorizontalAlignment="BreadcrumbHorizontalAlignment.Right">
+            <ChartBreadcrumbTextStyle FontWeight="600" Size="13px" />
+        </ChartBreadcrumbSettings>
+        <ChartEvents OnPointRender="PointRender" TooltipRender="TooltipRender" OnDrillDownStarting="OnDrillDownStarting" OnDrillUpStarting="OnDrillUpStarting" />
+        <ChartPrimaryXAxis ValueType="Syncfusion.Blazor.Charts.ValueType.Category" Interval="1"
+            LabelIntersectAction="@LabelIntersectActions" LabelRotation="@LabelRotation">
+            <ChartAxisMajorTickLines Width="0"></ChartAxisMajorTickLines>
+            <ChartAxisMinorTickLines Width="0"></ChartAxisMinorTickLines>
+            <ChartAxisMajorGridLines Width="0"></ChartAxisMajorGridLines>
+        </ChartPrimaryXAxis>
+        <ChartPrimaryYAxis Title="Employment (in Thousands)" LabelFormat="N0">
+            <ChartAxisLineStyle Width="0"></ChartAxisLineStyle>
+            <ChartAxisMinorTickLines Width="0"></ChartAxisMinorTickLines>
+        </ChartPrimaryYAxis>
+        <ChartSeriesCollection>
+            <ChartSeries DataSource="@DataSource" Name="Employment" XName="Name" YName="Employment" Width="2" Opacity="1"
+                         Type="ChartSeriesType.Column" DrillDownField="Countries">
+                <ChartCornerRadius TopLeft="5" TopRight="5" />
+                <ChartMarker>
+                    <ChartDataLabel Visible="true" Format="N1" Position="LabelPosition.Outer"></ChartDataLabel>
+                </ChartMarker>
+            </ChartSeries>
+            <ChartLegendSettings Visible="false" />
+            <ChartTooltipSettings Enable="true" Header="<b>Employment - Nov 2026</b>"
+                Format="${point.x}: <b>${point.y}K</b>"></ChartTooltipSettings>
+        </ChartSeriesCollection>
+    </SfChart>
+</div>
+
+<style>
+    .control-section {
+        padding: 0px;
+    }
+</style>
+
+@code {
+    private int currentDrillPointIndex = -1;
+    private Theme Theme { get; set; }
+    public string Width { get; set; } = "90%";
+    private Syncfusion.Blazor.Charts.LabelIntersectAction LabelIntersectActions { get; set; } = Syncfusion.Blazor.Charts.LabelIntersectAction.Wrap;
+    private int LabelRotation { get; set; } = 0;
+
+    public List<EmploymentData> DataSource { get; set; } = new List<EmploymentData>
+    {
+        new EmploymentData
+        {
+            Name = "Trade, Transportation and Utilities", Employment = 28769,
+            Countries = new ChartSeriesDescriptor
+            {
+                Name = "Trade, Transportation and Utilities",
+                Type = ChartSeriesType.Column,
+                XName = "Name",
+                YName = "Employment",
+                DataSource = new List<EmploymentData>
+                {
+                    new EmploymentData { Name = "Retail Trade", Employment = 15475.1 },
+                    new EmploymentData { Name = "Transportation and Warehousing", Employment = 6619.6 },
+                    new EmploymentData { Name = "Wholesale Trade", Employment = 6064.0 },
+                    new EmploymentData { Name = "Utilities", Employment = 610.0 }
+                }
+            }
+        },
+        new EmploymentData
+        {
+            Name = "Private Education and Health Services", Employment = 28071,
+            Countries = new ChartSeriesDescriptor
+            {
+                Name = "Private Education and Health Services",
+                Type = ChartSeriesType.Column,
+                XName = "Name",
+                YName = "Employment",
+                DataSource = new List<EmploymentData>
+                {
+                    new EmploymentData { Name = "Private Education", Employment = 4055.0 },
+                    new EmploymentData { Name = "Health Care and Social Assistance", Employment = 24016.2 }
+                }
+            }
+        },
+        new EmploymentData
+        {
+            Name = "Government", Employment = 23317,
+            Countries = new ChartSeriesDescriptor
+            {
+                Name = "Government",
+                Type = ChartSeriesType.Column,
+                XName = "Name",
+                YName = "Employment",
+                DataSource = new List<EmploymentData>
+                {
+                    new EmploymentData { Name = "Local Government", Employment = 15163 },
+                    new EmploymentData { Name = "State Government", Employment = 5484 },
+                    new EmploymentData { Name = "Federal Government", Employment = 2670 }
+                }
+            }
+        },
+        new EmploymentData
+        {
+            Name = "Professional and Business Services", Employment = 22588,
+            Countries = new ChartSeriesDescriptor
+            {
+                Name = "Professional and Business Services",
+                Type = ChartSeriesType.Column,
+                XName = "Name",
+                YName = "Employment",
+                DataSource = new List<EmploymentData>
+                {
+                    new EmploymentData { Name = "Professional and Technical Services", Employment = 10894.4 },
+                    new EmploymentData { Name = "Administrative and Waste Services", Employment = 9058.7 },
+                    new EmploymentData { Name = "Management of Companies", Employment = 2635.2 }
+                }
+            }
+        },
+        new EmploymentData
+        {
+            Name = "Leisure and Hospitality", Employment = 16922,
+            Countries = new ChartSeriesDescriptor
+            {
+                Name = "Leisure and Hospitality",
+                Type = ChartSeriesType.Column,
+                XName = "Name",
+                YName = "Employment",
+                DataSource = new List<EmploymentData>
+                {
+                    new EmploymentData { Name = "Accommodation and Food Services", Employment = 14256.2 },
+                    new EmploymentData { Name = "Arts, Entertainment and Recreation", Employment = 2665.7 }
+                }
+            }
+        },
+        new EmploymentData
+        {
+            Name = "Manufacturing", Employment = 12697,
+            Countries = new ChartSeriesDescriptor
+            {
+                Name = "Manufacturing",
+                Type = ChartSeriesType.Column,
+                XName = "Name",
+                YName = "Employment",
+                DataSource = new List<EmploymentData>
+                {
+                    new EmploymentData { Name = "Durable Goods", Employment = 7943 },
+                    new EmploymentData { Name = "Nondurable Goods", Employment = 4754 }
+                }
+            }
+        },
+        new EmploymentData
+        {
+            Name = "Financial Activities", Employment = 9082,
+            Countries = new ChartSeriesDescriptor
+            {
+                Name = "Financial Activities",
+                Type = ChartSeriesType.Column,
+                XName = "Name",
+                YName = "Employment",
+                DataSource = new List<EmploymentData>
+                {
+                    new EmploymentData { Name = "Finance and Insurance", Employment = 6637.2 },
+                    new EmploymentData { Name = "Real Estate and Rental and Leasing", Employment = 2444.8 }
+                }
+            }
+        },
+        new EmploymentData
+        {
+            Name = "Construction", Employment = 8372,
+            Countries = new ChartSeriesDescriptor
+            {
+                Name = "Construction",
+                Type = ChartSeriesType.Column,
+                XName = "Name",
+                YName = "Employment",
+                DataSource = new List<EmploymentData>
+                {
+                    new EmploymentData { Name = "Specialty Trade Contractors", Employment = 5287.3 },
+                    new EmploymentData { Name = "Construction of Buildings", Employment = 1871.6 },
+                    new EmploymentData { Name = "Heavy and Civil Engineering", Employment = 1213.2 }
+                }
+            }
+        }
+    };
+
+    public class EmploymentData
+    {
+        public string? Name { get; set; }
+        public double Employment { get; set; }
+        public ChartSeriesDescriptor? Countries { get; set; }
+    }
+
+    protected override void OnInitialized()
+    {
+        Theme = ThemeHelper.GetCurrentTheme(NavigationManager.Uri);
+        @*Hidden:Lines*@
+        if (SampleService != null && SampleService.IsDevice)
+        {
+            LabelIntersectActions = Syncfusion.Blazor.Charts.LabelIntersectAction.None;
+            Width = "100%";
+            LabelRotation = -45;
+        }
+        @*End:Hidden*@
+        this.SetTheme(null!);
+    }
+
+    public void OnDrillDownStarting(ChartDrillStartingEventArgs args)
+    {
+        currentDrillPointIndex = args.PointIndex ?? -1;
+    }
+
+    public void OnDrillUpStarting(ChartDrillStartingEventArgs args)
+    {
+        if (args.ToLevel == 0)
+        {
+            currentDrillPointIndex = -1;
+        }
+    }
+
+    public void PointRender(PointRenderEventArgs args)
+    {
+        this.SetTheme(args);
+    }
+
+    public void TooltipRender(TooltipRenderEventArgs args)
+    {
+        double pointYValue = Convert.ToDouble(args.Data.PointY, System.Globalization.CultureInfo.InvariantCulture);
+        string value = pointYValue.ToString("N1", System.Globalization.CultureInfo.InvariantCulture);
+        args.Text = $"{args.Data.PointX}: <b>{value}K</b>";
+    }
+
+    private void SetTheme(PointRenderEventArgs args)
+    {
+        int colorIndex = currentDrillPointIndex >= 0 ? currentDrillPointIndex : (args?.Point.Index ?? 0);
+        if (NavigationManager.Uri.IndexOf("material3") > -1)
+        {
+            if (NavigationManager.Uri.IndexOf("dark") > -1)
+            {
+                if (args == null)
+                    Theme = Theme.Material3Dark;
+                else
+                    args.Fill = PointColor.Material3DarkColors[colorIndex % 10];
+            }
+            else
+            {
+                if (args == null)
+                    Theme = Theme.Material;
+                else
+                    args.Fill = PointColor.Material3Colors[colorIndex % 10];
+            }
+        }
+        else if (NavigationManager.Uri.IndexOf("material") > -1)
+        {
+            if (NavigationManager.Uri.IndexOf("dark") > -1)
+            {
+                if (args == null)
+                    Theme = Theme.MaterialDark;
+                else
+                    args.Fill = PointColor.MaterialDarkColors[colorIndex % 10];
+            }
+            else
+            {
+                if (args == null)
+                    Theme = Theme.Material;
+                else
+                    args.Fill = PointColor.MaterialColors[colorIndex % 10];
+            }
+        }
+        else if (NavigationManager.Uri.IndexOf("fabric") > -1)
+        {
+            if (NavigationManager.Uri.IndexOf("dark") > -1)
+            {
+                if (args == null)
+                    Theme = Theme.FabricDark;
+                else
+                    args.Fill = PointColor.FabricColors[colorIndex % 10];
+            }
+            else
+            {
+                if (args == null)
+                    Theme = Theme.Fabric;
+                else
+                    args.Fill = PointColor.FabricColors[colorIndex % 10];
+            }
+        }
+        else if (NavigationManager.Uri.IndexOf("bootstrap5") > -1)
+        {
+            if (args == null)
+            {
+                if (NavigationManager.Uri.IndexOf("dark") > -1)
+                {
+                    Theme = Theme.Bootstrap5Dark;
+                }
+                else
+                {
+                    Theme = Theme.Bootstrap5;
+                }
+            }
+            else
+            {
+                args.Fill = PointColor.Bootstrap5Colors[colorIndex % PointColor.Bootstrap5Colors.Count];
+            }
+        }
+        else if (NavigationManager.Uri.IndexOf("fluent2") > -1)
+        {
+            if (NavigationManager.Uri.IndexOf("highcontrast") > -1)
+            {
+                if (args == null)
+                    Theme = Theme.Fluent2HighContrast;
+                else
+                    args.Fill = PointColor.Fluent2HighContrastColors[colorIndex % 10];
+            }
+            else if (NavigationManager.Uri.IndexOf("dark") > -1)
+            {
+                if (args == null)
+                    Theme = Theme.Fluent2Dark;
+                else
+                    args.Fill = PointColor.Fluent2DarkColors[colorIndex % 10];
+            }
+            else
+            {
+                if (args == null)
+                    Theme = Theme.Fluent2;
+                else
+                    args.Fill = PointColor.Fluent2Colors[colorIndex % 10];
+            }
+        }
+        else if (NavigationManager.Uri.IndexOf("fluent") > -1)
+        {
+            if (NavigationManager.Uri.IndexOf("dark") > -1)
+            {
+                if (args == null)
+                    Theme = Theme.FluentDark;
+                else
+                    args.Fill = PointColor.FluentDarkColors[colorIndex % 10];
+            }
+            else
+            {
+                if (args == null)
+                    Theme = Theme.Fluent;
+                else
+                    args.Fill = PointColor.FluentColors[colorIndex % 10];
+            }
+        }
+        else if (NavigationManager.Uri.IndexOf("bootstrap4") > -1)
+        {
+            if (args == null)
+                Theme = Theme.Bootstrap4;
+            else
+                args.Fill = PointColor.BootstrapColors[colorIndex % 10];
+        }
+        else if (NavigationManager.Uri.IndexOf("bootstrap") > -1)
+        {
+            if (NavigationManager.Uri.IndexOf("dark") > -1)
+            {
+                if (args == null)
+                    Theme = Theme.BootstrapDark;
+                else
+                    args.Fill = PointColor.BootstrapColors[colorIndex % 10];
+            }
+            else
+            {
+                if (args == null)
+                    Theme = Theme.Bootstrap;
+                else
+                    args.Fill = PointColor.BootstrapColors[colorIndex % 10];
+            }
+        }
+        else if (NavigationManager.Uri.IndexOf("tailwind3") > -1)
+        {
+            if (NavigationManager.Uri.IndexOf("dark") > -1)
+            {
+                if (args == null)
+                    Theme = Theme.Tailwind3Dark;
+                else
+                    args.Fill = PointColor.Tailwind3DarkColors[colorIndex % 8];
+            }
+            else
+            {
+                if (args == null)
+                    Theme = Theme.Tailwind3;
+                else
+                    args.Fill = PointColor.Tailwind3Colors[colorIndex % 8];
+            }
+        }
+        else if (NavigationManager.Uri.IndexOf("tailwind") > -1)
+        {
+            if (NavigationManager.Uri.IndexOf("dark") > -1)
+            {
+                if (args == null)
+                    Theme = Theme.TailwindDark;
+                else
+                    args.Fill = PointColor.TailwindDarkColors[colorIndex % 10];
+            }
+            else
+            {
+                if (args == null)
+                    Theme = Theme.Tailwind;
+                else
+                    args.Fill = PointColor.TailwindColors[colorIndex % 10];
+            }
+        }
+        else if (NavigationManager.Uri.IndexOf("highcontrast") > -1)
+        {
+            if (args == null)
+                Theme = Theme.HighContrast;
+            else
+                args.Fill = PointColor.HighContrastColors[colorIndex % 10];
+        }
+        else
+        {
+            if (args == null)
+                Theme = Theme.Bootstrap4;
+            else
+                args.Fill = PointColor.BootstrapColors[colorIndex % 10];
+        }
+    }
+}

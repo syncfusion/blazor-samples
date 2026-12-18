@@ -1,0 +1,790 @@
+@page "/diagram/virtualization"
+
+@using System.Net.Http.Json
+@using DiagramSample.Components.Pages
+@using NodeShape = Syncfusion.Blazor.Diagram.NodeShapes
+@using SelectionChangedEventArgs = Syncfusion.Blazor.Diagram.SelectionChangedEventArgs
+@using Syncfusion.Blazor.Buttons
+@using Syncfusion.Blazor.Diagram
+@using Syncfusion.Blazor.Navigations
+@*Hidden:Lines*@
+@inherits SampleBaseComponent;
+@implements IDisposable
+@inject NavigationManager NavigationManager
+@inject HttpClient Http
+@inject IJSRuntime JSRuntime
+
+
+@*End:Hidden*@
+
+@*Hidden:Lines*@
+<ActionDescription>
+    <p>
+        This sample shows how virtualization keeps a large company org chart fast and responsive. The chart contains 2,000 elements (employees and the reporting lines between them) arranged with the organizational chart layout. With virtualization enabled, the diagram renders only the nodes and connectors inside the visible viewport, and adds or removes the rest as you scroll, zoom or pan.
+        Virtualization is enabled by adding <b>DiagramConstraints.Virtualization</b> to the diagram's <code><a target='_blank' href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Diagram.SfDiagramComponent.html#Syncfusion_Blazor_Diagram_SfDiagramComponent_Constraints" aria-label="Navigate to Constraints property" rel="noopener">Constraints</a></code> property. The employee data is bound through <code><a target='_blank' href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Diagram.DataSourceSettings.html" aria-label="Navigate to DataSourceSettings class" rel="noopener">DataSourceSettings</a></code>, where <code><a target='_blank' href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Diagram.DataSourceSettings.html#Syncfusion_Blazor_Diagram_DataSourceSettings_ID" aria-label="Navigate to ID property of DataSourceSettings" rel="noopener">ID</a></code> and <code><a target='_blank' href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Diagram.DataSourceSettings.html#Syncfusion_Blazor_Diagram_DataSourceSettings_ParentID" aria-label="Navigate to ParentID property of DataSourceSettings" rel="noopener">ParentID</a></code> link each employee to their manager, and the hierarchy is arranged by setting the Type of Layout to <code><a target='_blank' href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Diagram.LayoutType.html#fields" aria-label="Navigate to OrganizationalChart layout enums." rel="noopener">LayoutType.OrganizationalChart</a></code>.
+    </p>
+
+    <p>Use the toolbar to:</p>
+<ul>
+        <li>Zoom in and out with the <code><a target='_blank' href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Diagram.SfDiagramComponent.html#Syncfusion_Blazor_Diagram_SfDiagramComponent_Zoom_System_Double_Syncfusion_Blazor_Diagram_DiagramPoint_" aria-label="Navigate to Zoom method" rel="noopener">Zoom</a></code> method, and return to the default scale with <code><a target='_blank' href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Diagram.SfDiagramComponent.html#Syncfusion_Blazor_Diagram_SfDiagramComponent_ResetZoom" aria-label="Navigate to ResetZoom method" rel="noopener">ResetZoom</a></code>.</li>
+        <li>Switch between Pan and Select modes by changing the <code><a target='_blank' href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Diagram.SfDiagramComponent.html#Syncfusion_Blazor_Diagram_SfDiagramComponent_InteractionController" aria-label="Navigate to InteractionController property" rel="noopener">InteractionController</a></code> property.</li>
+        <li>Select an employee, then use <code><a target='_blank' href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Diagram.SfDiagramComponent.html#Syncfusion_Blazor_Diagram_SfDiagramComponent_BringIntoView_Syncfusion_Blazor_Diagram_DiagramRect_" aria-label="Navigate to BringIntoView method" rel="noopener">BringIntoView</a></code> to scroll them into view or <code><a target='_blank' href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Diagram.SfDiagramComponent.html#Syncfusion_Blazor_Diagram_SfDiagramComponent_BringIntoCenter_Syncfusion_Blazor_Diagram_DiagramRect_" aria-label="Navigate to BringIntoCenter method" rel="noopener">BringIntoCenter</a></code> to move them to the centre of the viewport.</li>
+</ul>
+    <p>The Elements in viewport counter on the right of the toolbar shows how many of the 2,000 nodes and connectors are currently rendered. It updates whenever you scroll, zoom or pan (handled in the ScrollChanged event), so you can watch virtualization at work.</p>
+<p>Looking for the full Blazor Diagram component overview, features, pricing, and documentation? Visit the <a href="https://www.syncfusion.com/diagram-sdk/blazor-diagram" target="_blank">Blazor Diagram</a> page.</p>
+</ActionDescription>
+
+@*End:Hidden*@
+@*Hidden:Lines*@
+<div class="col-lg-12 control-section" style="width:100%;">
+    <style>
+        .property-panel-header {
+            padding-top: 15px;
+            padding-bottom: 5px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .row-header1 {
+            font-size: 12px;
+            padding-left: 2px;
+            font-weight: 400;
+        }
+
+        .e-selected-orientation-style {
+            border-color: #006CE6;
+            border-width: 2px;
+        }
+
+        .e-selected-pattern-style {
+            border-color: #006CE6;
+            border-width: 2px;
+        }
+
+        .textboxstyle {
+            padding-left: 0px;
+            padding-right: 0px;
+            float: left;
+            width: 120px;
+        }
+
+        .e-checkbox-wrapper .e-label {
+            font-size: 12px;
+        }
+
+        .col-xs-6 {
+            padding-left: 0px;
+            padding-right: 0px;
+        }
+
+        .e-orgchart-template-div-style {
+            position: absolute;
+            width: 200px;
+            height: 54px;
+            border: 1px solid Black;
+            background: #FFFFFF;
+            box-sizing: border-box;
+            border-radius: 6px;
+        }
+
+        .e-orgchart-template-image-style {
+            width: 44px;
+            height: 42px;
+            left: 12px;
+            right: 12px;
+            /* top: 154px; */
+            float: left;
+            background-size: 100% 100%;
+        }
+
+      
+        .image-pattern-style {
+            background-color: white;
+            background-size: contain;
+            background-repeat: no-repeat;
+            height: 60px;
+            width: calc((100% - 18px) / 3);
+            cursor: pointer;
+            border: 1px solid #D5D5D5;
+            background-position: center;
+            float: left;
+        }
+
+        .property-panel-header {
+            padding-top: 15px;
+            padding-bottom: 5px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .image-pattern-style:hover {
+            border-color: gray;
+            border-width: 2px;
+        }
+
+        .e-remove-selection .property-section-content {
+            pointer-events: none;
+        }
+
+        .column-style {
+            display: table;
+            height: 35px;
+            padding-right: 4px;
+            padding-left: 0px;
+            width: calc((100% - 12px) / 3);
+        }
+
+        .row {
+            margin-left: 0px;
+            margin-right: 0px;
+            display: block;
+        }
+
+        .row-header {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .e-checkbox-wrapper .e-label {
+            font-size: 12px;
+        }
+
+        .e-selected-style {
+            border-color: #006CE6;
+            border-width: 2px;
+        }
+
+        .col-xs-6 {
+            padding-left: 0px;
+            padding-right: 0px;
+            padding-top: 5px;
+        }
+
+        .buttonstyle {
+            display: table;
+            height: 35px;
+            padding-right: 4px;
+            padding-left: 0px;
+            width: 117px;
+            float: left;
+        }
+
+        .column-style custom {
+            display: table;
+            height: 35px;
+            padding-right: 4px;
+            padding-left: 0px;
+            width: 70px;
+        }
+
+        .e-btn .e-btn-icon, .e-css.e-btn .e-btn-icon {
+            display: inline-block;
+            font-size: 14px;
+            margin-top: -2px;
+            vertical-align: middle;
+            width: 1em;
+        }
+
+        @@font-face {
+            font-family: 'e-ddb-icons';
+            src: url(data:application/x-font-ttf;charset=utf-8;base64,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) format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        #bold, #italic, #underline {
+            width: 100%;
+        }
+
+        .e-ddb-icons {
+            font-family: 'e-icons';
+            speak: none;
+            font-size: 14px;
+            font-style: normal;
+            font-weight: normal;
+            font-variant: normal;
+            text-transform: none;
+            line-height: 1;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .e-btngrp-bold::before {
+            content: '\e71a'
+        }
+
+        .e-btngrp-italic::before {
+            content: '\e708';
+        }
+
+        .e-btngrp-underline::before {
+            content: '\e703';
+        }
+
+        .texstyle {
+            display: table;
+            height: 35px;
+            padding-right: 4px;
+            padding-left: 0px;
+            width: 50%;
+            padding-top: 15px;
+            float: left;
+            position: relative;
+            min-height: 1px;
+        }
+        .e-toolbar .e-toolbar-items .e-toolbar-item.tb-item-selected .e-tbar-btn.e-btn,
+        .e-toolbar .e-toolbar-items .e-toolbar-item .e-dropdown-btn.tb-item-selected {
+            background: #7d7d7d;
+        }
+
+            .e-toolbar .e-toolbar-items .e-toolbar-item.tb-item-selected .e-tbar-btn .e-icons.e-btn-icon,
+            .e-toolbar .e-toolbar-items .e-toolbar-item .e-dropdown-btn.tb-item-selected .e-btn-icon {
+                color: #ffffff;
+            }
+
+        .e-orgchart-div {
+            width: 181px;
+            height: 54px;
+            position: absolute;
+        }
+
+        .e-orgchart-image-div {
+            width: 181px;
+            height: 54px;
+            position: absolute;
+            left: 0px;
+            top: 0px;
+            border: 1px solid #9B9B9B;
+            box-sizing: border-box;
+            border-top-left-radius: 4px;
+            border-top-right-radius: 4px;
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 4px;
+        }
+
+        .e-orgchart-name-div {
+            color: rgba(64.81249898672104, 64.81249898672104, 64.81249898672104, 1);
+            width: 150px;
+            height: 16px;
+            position: absolute;
+            left: 68px;
+            top: 10px;
+            font-family: Roboto;
+            text-align: left;
+            font-size: 14px;
+            letter-spacing: 0;
+        }
+
+        .e-orgchart-role-div {
+            color: rgba(122.1874974668026, 122.1874974668026, 122.1874974668026, 1);
+            width: 100px;
+            height: 14px;
+            position: absolute;
+            left: 68px;
+            top: 30px;
+            font-family: Roboto;
+            text-align: left;
+            font-size: 12px;
+            letter-spacing: 0;
+        }
+
+        .viewport-count {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+            margin: 4px 0;
+            padding: 6px 12px;
+            box-sizing: border-box;
+            border: 1px solid #d7d7d7;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #4a4a4a;
+            font-size: 12px;
+            line-height: 1;
+        }
+
+        .viewport-count-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .viewport-count-dot {
+            flex: 0 0 auto;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #12a150;
+        }
+
+        .viewport-count-text b {
+            color: #1f1f1f;
+            font-weight: 700;
+        }
+
+        .viewport-count-track {
+            height: 3px;
+            border-radius: 2px;
+            background: #e6e6e6;
+            overflow: hidden;
+        }
+
+        .viewport-count-fill {
+            height: 100%;
+            min-width: 2px;
+            border-radius: 2px;
+            background: #12a150;
+            transition: width 0.2s ease;
+        }
+
+        .e-orgchart-whole-div {
+            border-radius: 500px;
+
+            width: 44px;
+            height: 44px;
+            position: absolute;
+            left: 12px;
+            top: 5px;
+        }
+    </style>
+    @*End:Hidden*@
+    <div style="width:100%">
+        <SfToolbar>
+            <ToolbarItems>
+                <ToolbarItem @ref="@ZoomInItem" TooltipText="Zoom in"  CssClass="@ZoomInItemCssClass" PrefixIcon="e-icons e-zoom-in" OnClick="@OnZoomInItemClick"></ToolbarItem>
+                <ToolbarItem @ref="@ZoomOutItem" TooltipText="Zoom out" CssClass="@ZoomOutItemCssClass" PrefixIcon="e-icons e-zoom-out" OnClick="@OnZoomOutItemClick"></ToolbarItem>
+                <ToolbarItem OnClick="@OnResetClick" Disabled="@reset" CssClass="@ResetCssClass" PrefixIcon="e-icons e-refresh" @ref="@ResetItem" TooltipText="Reset">
+                </ToolbarItem>
+                <ToolbarItem Type="ItemType.Separator"></ToolbarItem>
+                <ToolbarItem @ref="@PanItem" PrefixIcon="e-icons e-pan" CssClass="@PanItemCssClass" TooltipText="Pan" OnClick="@OnPanClick"></ToolbarItem>
+                <ToolbarItem @ref="@PointerItem" PrefixIcon="e-icons e-mouse-pointer" CssClass="@PointerItemCssClass" TooltipText="Select" OnClick="@OnPointerClick"></ToolbarItem>
+                <ToolbarItem Type="ItemType.Separator"></ToolbarItem>
+                <ToolbarItem @ref="@ViewItem" CssClass="@ViewCssClass" Disabled="@view" PrefixIcon="e-icons e-bring-to-view" TooltipText="Bring into view" OnClick="@OnBringintoViewClick">
+                </ToolbarItem>
+                <ToolbarItem @ref="@CenterItem" CssClass="@CenterCssClass" Disabled="@center" PrefixIcon="e-icons e-bring-to-center" TooltipText="Bring into center" OnClick="@OnBringintoCenterClick">
+                </ToolbarItem>
+                <ToolbarItem Align="ItemAlign.Right" TooltipText="Nodes rendered in the viewport">
+                    <Template>
+                        <div id="viewport-count" class="viewport-count" role="status" aria-live="polite">
+                            <div class="viewport-count-line">
+                                <span class="viewport-count-dot"></span>
+                                <span class="viewport-count-text">Rendered <b id="viewport-rendered">0</b> of <b id="viewport-total">0</b> nodes</span>
+                            </div>
+                            <div class="viewport-count-track">
+                                <div id="viewport-bar" class="viewport-count-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </Template>
+                </ToolbarItem>
+
+            </ToolbarItems>
+
+
+        </SfToolbar>
+    </div>
+    <div id="diagram-space" class="content-wrapper" style="width:100%">
+        <div  style="border:1px solid #d7d7d7; width: 100%; height: 100%;">
+        <SfDiagramComponent @ref="@diagram" Width="100%" Height="900px" SelectionChanged="OnSelectionChanged" ScrollChanged="OnScrollChanged" Created="OnCreated" ConnectorCreating="@OnConnectorCreating" NodeCreating="@OnNodeCreating" InteractionController="@DiagramTool" Constraints="DiagramConstraints.Default | DiagramConstraints.Virtualization">
+            <ScrollSettings @bind-ScrollLimit="@scrollLimit" CurrentZoomChanged = "@ZoomChanged"></ScrollSettings>
+            <DataSourceSettings ID="Id" ParentID="ParentId" DataSource="DataSource"> </DataSourceSettings>
+            <Layout @bind-Type="Type" @bind-HorizontalSpacing="@HorizontalSpacing" @bind-Orientation="@OrientationType" @bind-VerticalSpacing="@VerticalSpacing" @bind-HorizontalAlignment="@HorizontalAlignment" @bind-VerticalAlignment="@VerticalAlignment" >
+                <LayoutMargin @bind-Top="@Top" @bind-Bottom="@Bottom" @bind-Right="@Right" @bind-Left="@Left"></LayoutMargin>
+            </Layout>
+            <SnapSettings Constraints="@SnapConstraints.None"></SnapSettings>
+        </SfDiagramComponent>
+        </div>
+    </div>
+    @*Hidden:Lines*@
+</div>
+
+@*End:Hidden*@
+@code{
+    @*Hidden:Lines*@
+
+    DiagramInteractions DiagramTool = DiagramInteractions.ZoomPan;
+    ScrollLimitMode scrollLimit { get; set; } = ScrollLimitMode.Diagram;
+    List<EmployeeData> DataSource = new List<EmployeeData>();
+    public SfDiagramComponent? Diagram;
+    public int? HValue { get; set; } = 60;
+    public int? VValue { get; set; } = 60;
+    public LayoutType Type = LayoutType.OrganizationalChart;
+    public LayoutOrientation OrientationType = LayoutOrientation.TopToBottom;
+    public HorizontalAlignment HorizontalAlignment = HorizontalAlignment.Auto;
+    public VerticalAlignment VerticalAlignment = VerticalAlignment.Auto;
+    public int HorizontalSpacing = 30;
+    int ViewportNodeCount = 0;
+    int TotalNodeCount = 0;
+    public int VerticalSpacing = 60;
+    public double Top = 30;
+    public double Bottom = 30;
+    public double Right = 30;
+    public double Left = 30;
+    string PanItemCssClass = "tb-item-middle tb-item-selected";
+    string PointerItemCssClass = "tb-item-start";
+    string ZoomInItemCssClass = "tb-item-start";
+    string ZoomOutItemCssClass = "tb-item-start";
+    string ViewCssClass = "tb-item-start";
+    string CenterCssClass = "tb-item-start";
+    string ResetCssClass = "tb-item-start";
+    public bool reset = true;
+    public bool view=true;
+    public bool center=true;
+
+    ToolbarItem? PanItem;
+    ToolbarItem? PointerItem;
+    ToolbarItem? ZoomInItem;
+    ToolbarItem? ZoomOutItem;
+    ToolbarItem? ResetItem;
+    ToolbarItem? ViewItem;
+    ToolbarItem? CenterItem;
+    @*End:Hidden*@
+
+    //Defines sfdiagramComponent
+    SfDiagramComponent? diagram;
+
+    // The page that receives the JavaScript click callback that refreshes the rendered-node count.
+    private static VirtualizationDiagram? viewportPage;
+
+    //Defines diagram constraints
+    public DiagramConstraints constraints { get; set; }
+
+    //Defines diagrams's nodes collection
+    public DiagramObjectCollection<Node>? nodes = new DiagramObjectCollection<Node>();
+
+    //Defines diagrams's connectors collection
+    public DiagramObjectCollection<Connector>? connectors = new DiagramObjectCollection<Connector>();
+
+    private void OnPanClick()
+    {
+        diagram!.ClearSelection();
+        PanItemCssClass = "tb-item-middle tb-item-selected";
+        ZoomInItemCssClass = "tb-item-start";
+        ZoomOutItemCssClass = "tb-item-start";
+        ViewCssClass = "tb-item-start";
+        CenterCssClass = "tb-item-start";
+        PointerItemCssClass = "tb-item-start";
+        PointerItemCssClass = "tb-item-start";
+        DiagramTool = DiagramInteractions.ZoomPan;
+        view = true;
+        center = true;
+    }
+    private void OnResetClick()
+    {
+        if (DiagramTool == DiagramInteractions.Default)
+        {
+            PointerItemCssClass = "tb-item-middle tb-item-selected";
+            PanItemCssClass = "tb-item-start";
+        }
+        else
+        {
+            PointerItemCssClass = "tb-item-start";
+            PanItemCssClass = "tb-item-middle tb-item-selected";
+        }
+
+        ZoomInItemCssClass = "tb-item-start";
+        ZoomOutItemCssClass = "tb-item-start";
+        ViewCssClass = "tb-item-start";
+        CenterCssClass = "tb-item-start";
+        ResetCssClass = "tb-item-start";
+        diagram!.ResetZoom();
+        reset = true;
+    }
+    private void OnBringintoViewClick()
+    {
+        PanItemCssClass = "tb-item-start";
+        ZoomInItemCssClass = "tb-item-start";
+        ZoomOutItemCssClass = "tb-item-start";
+        ViewCssClass = "tb-item-start";
+        CenterCssClass = "tb-item-start";
+        ResetCssClass = "tb-item-start";
+        if (DiagramTool == DiagramInteractions.Default)
+        {
+            PointerItemCssClass = "tb-item-middle tb-item-selected";
+        }
+        else
+        {
+            PointerItemCssClass= "tb-item-start";
+        }
+        if (diagram!.SelectionSettings!.Nodes!.Count > 0)
+        {
+            Node node = diagram.SelectionSettings.Nodes[0];
+            DiagramRect bound = new DiagramRect((node.OffsetX - (node.Width / 2)), node.OffsetY - (node.Height / 2), node.Width, node.Height);
+            diagram.BringIntoView(bound);
+
+        }
+        reset = false;
+    }
+    private void OnBringintoCenterClick()
+    {
+        if (DiagramTool == DiagramInteractions.Default)
+        {
+            PointerItemCssClass = "tb-item-middle tb-item-selected";
+        }
+        else
+        {
+            PointerItemCssClass = "tb-item-start";
+        }
+        ResetCssClass = "tb-item-start";
+        PanItemCssClass = "tb-item-start";
+        ZoomInItemCssClass = "tb-item-start";
+        ZoomOutItemCssClass = "tb-item-start";
+        ViewCssClass = "tb-item-start";
+        CenterCssClass = "tb-item-start";
+        if (diagram!.SelectionSettings!.Nodes!.Count > 0)
+        {
+            Node node = diagram.SelectionSettings.Nodes[0];
+            DiagramRect bound = new DiagramRect((node.OffsetX - (node.Width / 2)), node.OffsetY - (node.Height / 2), node.Width, node.Height);
+            diagram.BringIntoCenter(bound);
+        }
+        reset = false;
+    }
+    private void OnSelectionChanged(SelectionChangedEventArgs args)
+    {
+        if (diagram!.SelectionSettings!.Nodes!.Count > 0)
+        {
+            view = false;
+            center = false;
+        }
+        else
+        {
+            view = true;
+            center = true;
+        }
+
+    }
+    private void OnPointerClick()
+    {
+        DiagramTool = DiagramInteractions.SingleSelect | DiagramInteractions.MultipleSelect;
+        PanItemCssClass = "tb-item-start";
+        ZoomInItemCssClass = "tb-item-start";
+        ZoomOutItemCssClass = "tb-item-start";
+        if (diagram!.SelectionSettings!.Nodes!.Count > 0)
+        {
+            ViewCssClass = "tb-item-start";
+            CenterCssClass = "tb-item-start";
+            view = false;
+            center = false;
+        }
+        ResetCssClass = "tb-item-start";
+        PointerItemCssClass = "tb-item-middle tb-item-selected";
+    }
+    private async Task OnCreated()
+    {
+        // Created fires before the render that paints the laid-out, virtualized nodes, so the
+        // DOM holds no node elements yet. Count again once that render has reached the DOM.
+        await UpdateViewportCount();
+        for (int attempt = 0; attempt < 10 && ViewportNodeCount == 0; attempt++)
+        {
+            await Task.Delay(200);
+            await UpdateViewportCount();
+        }
+         viewportPage = this;
+        // Expand and collapse do not raise ScrollChanged, so a click inside the diagram recounts the nodes
+        // once the expand/collapse has re-rendered.
+        await JSRuntime.InvokeVoidAsync("eval",
+            "(() => { const host = document.getElementById('diagram-space'); if (!host || host.__viewportClickListener) return;" +
+            " host.__viewportClickListener = true;" +
+            " host.addEventListener('click', () => setTimeout(() => DotNet.invokeMethodAsync('" + GetType().Assembly.GetName().Name + "', 'RefreshViewportCountFromJs'), 150)); })()");
+    }
+    [JSInvokable]
+    public static async Task RefreshViewportCountFromJs()
+    {
+        if (viewportPage != null)
+        {
+            await viewportPage.UpdateViewportCount();
+        }
+    }
+    private async Task OnScrollChanged(ScrollChangedEventArgs args)
+    {
+        await UpdateViewportCount();
+    }
+    // Counts the node elements that are rendered and intersect the visible area, then writes the text
+    // straight into the toolbar item (a toolbar template is not re-rendered by Blazor state changes).
+    private async Task UpdateViewportCount()
+    {
+        if (diagram?.Nodes == null) return;
+        var ids = diagram.Nodes.Select(n => n.ID).ToArray();
+        TotalNodeCount = ids.Length;
+        ViewportNodeCount = await JSRuntime.InvokeAsync<int>("eval",
+            "((ids) => { const c = document.querySelector('#diagram-space svg')?.getBoundingClientRect(); if (!c) return 0; let n = 0;" +
+            " for (const id of ids) { const e = document.getElementById(id + '_groupElement') || document.getElementById(id + '_content');" +
+            " if (!e) continue; const r = e.getBoundingClientRect();" +
+            " if (r.right > c.left && r.left < c.right && r.bottom > c.top && r.top < c.bottom) n++; } return n; })(" +
+            System.Text.Json.JsonSerializer.Serialize(ids) + ")");
+        double percent = TotalNodeCount > 0 ? 100.0 * ViewportNodeCount / TotalNodeCount : 0;
+        await JSRuntime.InvokeVoidAsync("eval",
+            "(() => { const r = document.getElementById('viewport-rendered'); if (r) r.textContent = '" + ViewportNodeCount + "';" +
+            " const t = document.getElementById('viewport-total'); if (t) t.textContent = '" + TotalNodeCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + "';" +
+            " const b = document.getElementById('viewport-bar'); if (b) b.style.width = '" + percent.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + "%'; })()");
+    }
+    private void OnNodeCreating(IDiagramObject obj)
+    {
+        if (obj is not Node { Data: EmployeeData employee } node) return;
+
+        node.Width = 180;
+        node.Height = 50;
+        node.Style = new ShapeStyle { Fill = employee.Fill, StrokeColor = employee.Stroke };
+        node.Shape = new BasicShape { Type = NodeShapes.Basic, Shape = NodeBasicShapes.Rectangle, CornerRadius = 4 };
+        node.Annotations =
+        [
+            new ShapeAnnotation
+            {
+                Content = employee.EmployeeName,
+                Offset = new DiagramPoint { X = 0.5, Y = 0.28 },
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Style = new TextStyle
+                {
+                    FontFamily = "Roboto",
+                    FontSize = 14,
+                    Color = "rgba(64.81249898672104, 64.81249898672104, 64.81249898672104, 1)",
+                    TextWrapping = TextWrap.NoWrap,
+                }
+            },
+            new ShapeAnnotation
+            {
+                Content = employee.Name,
+                Offset = new DiagramPoint { X = 0.5, Y = 0.65 },
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Style = new TextStyle
+                {
+                    FontFamily = "Roboto",
+                    FontSize = 12,
+                    Color = "rgba(122.1874974668026, 122.1874974668026, 122.1874974668026, 1)",
+                    TextWrapping = TextWrap.NoWrap,
+                }
+            }
+        ];
+        node.ExpandIcon = CreateExpandIcon(employee.Stroke);
+        node.CollapseIcon = CreateCollapseIcon(employee.Stroke);
+    }
+
+    private static DiagramExpandIcon CreateExpandIcon(string color) => new()
+    {
+        Shape = DiagramExpandIcons.Minus,
+        Width = 15,
+        Height = 15,
+        Fill = "#FFFFFF",
+        BorderColor = color,
+        CornerRadius = 10,
+    };
+
+    private static DiagramCollapseIcon CreateCollapseIcon(string color) => new()
+    {
+        Shape = DiagramCollapseIcons.Plus,
+        Width = 15,
+        Height = 15,
+        Fill = "#FFFFFF",
+        BorderColor = color,
+        CornerRadius = 10,
+    };
+
+    private void OnConnectorCreating(IDiagramObject obj)
+    {
+        if (obj is not Connector connector) return;
+        connector.Type = ConnectorSegmentType.Orthogonal;
+        connector.CornerRadius = 0;
+        connector.TargetDecorator = new DecoratorSettings { Shape = DecoratorShape.None };
+    }
+    
+    protected override async Task OnInitializedAsync()
+    {
+        DataSource = VirtualizationEmployeeData.Create();
+        // Every employee gets a unique name: the first/last name pair cycles through all combinations.
+        for (int i = 0; i < DataSource.Count; i++)
+        {
+            DataSource[i].EmployeeName = $"{FirstNames[i % FirstNames.Length]} {LastNames[(i / FirstNames.Length) % LastNames.Length]}";
+        }
+    }
+
+    private static readonly string[] FirstNames =
+    [
+        "Maria", "Ana", "Patricio", "Aria", "Antonio", "Thomas", "Christina", "Hanna", "Martín", "Helen",
+        "Isabel", "Horst", "Lúcia", "José", "André", "Paula", "John", "Jose", "Miguel", "Liz",
+        "Liu", "Dominique", "Annette", "Carlos", "Felipe", "Yoshi", "Fran", "Jean", "Giovanni", "Renate",
+        "Jaime", "Michael", "Alexander", "Art", "Pascale", "Mary", "Paul", "Rita", "Pirkko", "Karl",
+        "Matti", "Nancy", "Sven", "Elena", "Olivia", "Noah", "Sofia", "Lukas", "Emma", "Mateo"
+    ];
+
+    private static readonly string[] LastNames =
+    [
+        "Anders", "Trujillo", "Simpson", "Cruz", "Moreno", "Hardy", "Berglund", "Moos", "Sommer", "Larsson",
+        "de Castro", "Batista", "Carvalho", "Freyre", "Fonseca", "Wilson", "Bergulfsen", "Pavarotti", "Paolino", "Nixon",
+        "Wong", "Perrier", "Roulet", "González", "Izquierdo", "Tannamuri", "Yorres", "Fresnière", "Rovelli", "Messner",
+        "Steel", "Suyama", "Feuer", "Braunschweiger", "Cartrain", "Saveley", "Henriot", "Müller", "Koskitalo", "Jablonski",
+        "Karttunen", "Nilsson", "Virtanen", "Rossi", "Silva", "Schmidt", "Dubois", "Kowalski", "Novak", "Garcia"
+    ];
+    @*Hidden:Lines*@
+    public void Dispose()
+    {
+        if (viewportPage == this)
+        {
+            viewportPage = null;
+        }
+        if (nodes != null)
+        {
+            nodes.Clear();
+            nodes = null;
+        }
+        if (connectors != null)
+        {
+            connectors.Clear();
+            connectors = null;
+        }
+    }
+    @*End:Hidden*@
+    public void OnZoomInItemClick()
+    {
+        if (DiagramTool == DiagramInteractions.Default)
+        {
+            PointerItemCssClass = "tb-item-middle tb-item-selected";
+            PanItemCssClass= "tb-item-start";
+        }
+        else
+        {
+            PointerItemCssClass = "tb-item-start";
+            PanItemCssClass = "tb-item-middle tb-item-selected";
+        }
+        ZoomInItemCssClass = "tb-item-start";
+        ZoomOutItemCssClass = "tb-item-start";
+        ViewCssClass = "tb-item-start";
+        CenterCssClass = "tb-item-start";
+        ResetCssClass = "tb-item-start";
+        diagram!.Zoom(1.2, new DiagramPoint() { X = 100, Y = 100 });
+        if(diagram!.ScrollSettings!.CurrentZoom == 1)
+        {
+            reset = true;
+        }
+        else { reset = false; }
+    }
+    public void ZoomChanged()
+    {
+        reset = false;
+    }
+    public void OnZoomOutItemClick()
+    {
+        if (DiagramTool == DiagramInteractions.Default)
+        {
+            PointerItemCssClass = "tb-item-middle tb-item-selected";
+            PanItemCssClass= "tb-item-start";
+        }
+        else
+        {
+            PointerItemCssClass = "tb-item-start";
+            PanItemCssClass = "tb-item-middle tb-item-selected";
+        }
+        ZoomInItemCssClass = "tb-item-start";
+        ZoomOutItemCssClass = "tb-item-start";
+        ViewCssClass = "tb-item-start";
+        CenterCssClass = "tb-item-start";
+        ResetCssClass = "tb-item-start";
+        diagram!.Zoom(1 / 1.2, new DiagramPoint() { X = 100, Y = 100 });
+        if(diagram!.ScrollSettings!.CurrentZoom == 1)
+        {
+            reset = true;
+        }
+        else { reset = false; }
+    }
+}

@@ -1,0 +1,277 @@
+@page "/ai-assistview/ai-mentions"
+
+@using Syncfusion.Blazor.InteractiveChat
+@using Syncfusion.Blazor.Navigations
+@using Syncfusion.Blazor.DropDowns
+@using BlazorDemos.Service
+@using System.Collections.Generic
+@using System.Linq
+@using System.Threading.Tasks
+@using Syncfusion.Blazor.InteractiveChatDemo
+
+@inject AzureAIService AzureAIService
+@*Hidden:Lines*@
+@inject NavigationManager NavigationManager
+<AINotification></AINotification>
+
+<AIToastNotification></AIToastNotification>
+@*End:Hidden*@
+
+<ActionDescription>
+    <p>This sample demonstrates the mention support capabilities of the AI AssistView component. Mentions can be referenced directly within prompts, enabling intelligent and context-aware interactions.</p>
+
+    <p>The sample uses predefined AI agents and commands to generate contextual, formatted responses:</p>
+    <ul>
+        <li>Use <b>@@mentions</b> to quickly select from predefined AI agents (TechSupport, HRAssistant, KnowledgeBase)</li>
+        <li>Use <b>/commands</b> to format responses (table, rewrite, checklist)</li>
+        <li>Combine mentions and commands for flexible AI workflows</li>
+        <li>AI processes both user prompt and system instructions to generate contextual responses</li>
+    </ul>
+</ActionDescription>
+
+<div class="control-section">
+    <div class="mention-aiassistview">
+        <SfAIAssistView ShowConversationHistory="true" @ref="assistView"
+                        PromptPlaceholder="@promptPlaceholder"
+                        PromptSuggestions="@suggestions"
+                        PromptRequested="@OnPromptRequested"
+                        EnableStreaming="true">
+            <AssistViewMentions Items="@mentions">
+                <ItemTemplate Context="mention">
+                    <div class="listItems">
+                        <span class="commandIcon @GetMentionValue(mention, mention.Mentions.Fields.IconCss)" aria-hidden="true"></span>
+                        <span class="commandName">@GetMentionValue(mention, mention.Mentions.Fields.Text)</span>
+                        <span class="commandDesc">@GetMentionValue(mention, nameof(MentionOption.Description))</span>
+                    </div>
+                </ItemTemplate>
+                <DisplayTemplate Context="mention">
+                    <span class="e-aiassist-mention-item-chip">
+                        @GetMentionValue(mention, mention.Mentions.Fields.Text)
+                    </span>
+                </DisplayTemplate>
+            </AssistViewMentions>
+            <AssistViews>
+                <AssistView>
+                    <BannerTemplate>
+                        <div class="banner-content">
+                            <div class="e-icons e-assistview-icon" aria-hidden="true"></div>
+                            <h2>AI Assistant with Mentions</h2>
+                            <p><i>Use mentions to quickly access contextual options and enhance prompts within the AI AssistView.</i></p>
+                        </div>
+                    </BannerTemplate>
+                </AssistView>
+            </AssistViews>
+            <AssistViewToolbar ItemClicked="OnToolbarItemClicked">
+                <AssistViewToolbarItem Type="ItemType.Spacer"></AssistViewToolbarItem>
+                <AssistViewToolbarItem IconCss="e-icons e-refresh" Tooltip="Refresh"></AssistViewToolbarItem>
+            </AssistViewToolbar>
+        </SfAIAssistView>
+    </div>
+</div>
+
+<style>
+    .mention-aiassistview {
+        height: 600px;
+        width: 60vw;
+        margin: 0 auto;
+    }
+
+    .mention-aiassistview .banner-content .e-assistview-icon::before {
+        font-size: 35px;
+    }
+
+    .mention-aiassistview .banner-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 330px;
+        text-align: center;
+    }
+
+    .mention-aiassistview .mention-context {
+        margin: 0.5rem 0;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .e-assist-mention .listItems {
+        display: grid;
+        grid-template-columns: 22px 1fr;
+        grid-template-rows: auto auto;
+        column-gap: 5px;
+        row-gap: 0;
+        align-items: center;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        line-height: 1.2;
+        min-height: 38px;
+    }
+
+    .e-assist-mention .listItems .commandIcon {
+        grid-row: 1 / span 2;
+        grid-column: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'e-icons';
+        font-size: 14px;
+        width: 22px;
+        height: 22px;
+    }
+
+    .e-assist-mention .listItems .commandName {
+        grid-row: 1;
+        grid-column: 2;
+        font-weight: 600;
+        font-size: 13px;
+        align-self: end;
+    }
+
+    .e-assist-mention .listItems .commandDesc {
+        grid-row: 2;
+        grid-column: 2;
+        font-size: 11px;
+        color: var(--color-sf-text-muted, #6b6b6b);
+        align-self: start;
+        margin-top: 1px;
+    }
+
+    .e-assist-mention .e-list-item .e-highlight {
+        font-weight: 700;
+        background: transparent;
+        color: inherit;
+    }
+</style>
+
+@code {
+    private const string promptPlaceholder = "Type a prompt and use '/' for commands or '@' for agents...";
+    private List<string> suggestions = AssistviewData.GetMentionSuggestionData().ToList();
+    private readonly List<AssistViewMentionItem> mentions = new();
+    private string lastSystemPrompt = string.Empty;
+    private SfAIAssistView assistView = default!;
+
+
+    private readonly List<MentionOption> agents = new()
+    {
+        new MentionOption { Id = "TechSupport", Name = "TechSupport", Description = "Help troubleshoot VPN connectivity issues.", Placeholder = "Ask about VPN, network, or device issues", IconCss = "e-icons e-comment-status" },
+        new MentionOption { Id = "HRAssistant", Name = "HRAssistant", Description = "What is the parental leave policy?", Placeholder = "Ask about leave, benefits, and HR policies", IconCss = "e-icons e-people" },
+        new MentionOption { Id = "KnowledgeBase", Name = "KnowledgeBase", Description = "Find details about the employee onboarding process.", Placeholder = "Ask about employee onboarding", IconCss = "e-icons e-objects" }
+    };
+
+    private readonly List<MentionOption> commands = new()
+    {
+        new MentionOption { Id = "table", Name = "/table", Description = "Answer as a markdown table", Placeholder = "Format the response as a table", IconCss = "e-icons e-table" },
+        new MentionOption { Id = "rewrite", Name = "/rewrite", Description = "Rewrite content for clarity and professionalism.", Placeholder = "Improve clarity and professional tone", IconCss = "e-icons e-rename" },
+        new MentionOption { Id = "checklist", Name = "/checklist", Description = "Convert a process into a step-by-step checklist.", Placeholder = "Convert the process into a checklist", IconCss = "e-icons e-list-unordered" }
+    };
+
+    protected override void OnInitialized()
+    {
+        mentions.Add(CreateMentionSettings("@", agents, FilterType.StartsWith, showMentionChar: true));
+        mentions.Add(CreateMentionSettings("/", commands, FilterType.Contains, showMentionChar: false));
+    }
+
+    private static AssistViewMentionItem CreateMentionSettings(string mentionChar, List<MentionOption> dataSource, FilterType filterType, bool showMentionChar)
+    {
+        return new AssistViewMentionItem
+        {
+            MentionChar = mentionChar,
+            DataSource = dataSource,
+            Fields = new AssistViewMentionFields
+            {
+                Text = nameof(MentionOption.Name),
+                Value = nameof(MentionOption.Id),
+                IconCss = nameof(MentionOption.IconCss)
+            },
+            FilterType = filterType,
+            Highlight = true,
+            ShowMentionChar = showMentionChar
+        };
+    }
+
+    private static string GetMentionValue(AssistViewMentionTemplateContext mention, string fieldName)
+    {
+        return mention.MentionItem.TryGetValue(fieldName, out object value)
+            ? value?.ToString() ?? string.Empty
+            : string.Empty;
+    }
+
+    private async Task OnPromptRequested(AssistViewPromptRequestedEventArgs args)
+    {
+        try
+        {
+            lastSystemPrompt = BuildSystemPrompt(args.Mentions);
+
+            var response = await AzureAIService.GetCompletionAsync(
+                args.Prompt,
+                returnAsJson: false,
+                appendPreviousResponse: false,
+                systemRole: lastSystemPrompt);
+
+            if (string.IsNullOrEmpty(response))
+            {
+                args.Response = "We could not reach the AI service; please try again later.";
+            }
+            else
+            {
+                args.Response = response.Replace("END_INSERTION", "").Trim();
+            }
+            args.PromptSuggestions = suggestions;
+        }
+        catch (Exception ex)
+        {
+            args.Response = "We could not reach the AI service; please try again later.";
+        }
+    }
+
+    private static string BuildSystemPrompt(IEnumerable<AssistViewMentionItemData> mentions)
+    {
+        List<string> prompts = AssistviewData.GetMentionSystemPrompts().ToList();
+        List<AssistViewMentionItemData> selectedMentions = mentions?.ToList() ?? new List<AssistViewMentionItemData>();
+
+        foreach (AssistViewMentionItemData mention in selectedMentions)
+        {
+            if (!mention.ItemData.TryGetValue(nameof(MentionOption.Id), out object mentionId))
+            {
+                continue;
+            }
+
+            string id = mentionId?.ToString() ?? string.Empty;
+            
+            // Add agent-specific instructions
+            var agentPrompts = AssistviewData.GetAgentPrompts();
+            if (agentPrompts.TryGetValue(id, out string agentPrompt))
+            {
+                prompts.Add(agentPrompt);
+            }
+
+            // Add command-specific instructions
+            var commandPrompts = AssistviewData.GetCommandPrompts();
+            if (commandPrompts.TryGetValue(id, out string commandPrompt))
+            {
+                prompts.Add(commandPrompt);
+            }
+        }
+
+        if (selectedMentions.Count > 1)
+        {
+            prompts.Insert(0,
+                $"Composition: {selectedMentions.Count} mentions are active. " +
+                "Produce a single response that respects every selected agent scope and applies every selected command in order. " +
+                "Commands format the agents' content; never let one agent override another.");
+        }
+
+        return string.Join("\n\n", prompts);
+    }
+
+    private Task OnToolbarItemClicked(AssistViewToolbarItemClickedEventArgs args)
+    {
+        if (args.Item?.IconCss == "e-icons e-refresh")
+        {
+            assistView.Prompts.Clear();
+            lastSystemPrompt = string.Empty;
+        }
+
+        return Task.CompletedTask;
+    }
+}

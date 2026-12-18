@@ -1,0 +1,96 @@
+@page "/ai-assistview/ai-quote"
+@using Syncfusion.Blazor.InteractiveChat
+@using Syncfusion.Blazor.InteractiveChatDemo
+@using System.Collections.Generic
+@using System.Linq
+@using System.Threading
+@using System.Threading.Tasks
+@implements IDisposable
+
+@*Hidden:Lines*@
+@inherits SampleBaseComponent
+@inject BlazorDemos.Service.AIAssistService AIAssistService
+
+
+@*End:Hidden*@
+
+<ActionDescription>
+    <p>This sample demonstrates the quote reply feature of the AI AssistView control. Selecting text in an answer quotes that text in the next prompt so the model can respond to a specific part of the conversation.</p>
+
+    <p>In this example, select text in an assistant answer and choose <b>Quote in reply</b> (keyboard: <code>Alt+Q</code>). The quoted text is shown above the prompt input and is sent with the next prompt. This sample does not set the quoted text in code, and <a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.InteractiveChat.SfAIAssistView.html#Syncfusion_Blazor_InteractiveChat_SfAIAssistView_QuoteAdded">QuoteAdded</a> reports the selection. <a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.InteractiveChat.SfAIAssistView.html#Syncfusion_Blazor_InteractiveChat_SfAIAssistView_PromptRequested">PromptRequested</a> handles the prompt and <code>UpdateResponseAsync</code> adds the answer. <a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.InteractiveChat.SfAIAssistView.html#Syncfusion_Blazor_InteractiveChat_SfAIAssistView_ResponseStopped">ResponseStopped</a> cancels the request. <a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.InteractiveChat.SfAIAssistView.html#Syncfusion_Blazor_InteractiveChat_SfAIAssistView_PromptSuggestions">PromptSuggestions</a> offers follow-up prompts, and <a target="_blank" rel="noopener" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.InteractiveChat.AssistView.html#Syncfusion_Blazor_InteractiveChat_AssistView_BannerTemplate">BannerTemplate</a> customizes the banner.</p>
+</ActionDescription>
+
+
+<div class="control-section">
+    <div class="quote-reply-aiassistview">
+        <SfAIAssistView ShowConversationHistory="true" @ref="sfAIAssistView" ID="aiAssistView" PromptSuggestions="@suggestions" PromptRequested="@PromptRequest" ResponseStopped="@OnResponseStopped">
+            <AssistViews>
+                <AssistView>
+                    <BannerTemplate>
+                        <div class="banner-content">
+                            <div class="e-icons e-blockquote"></div>
+                            <h3>Quote Reply</h3>
+                            <i>Select text in an answer, then choose Quote in reply or press Alt+Q.</i>
+                        </div>
+                    </BannerTemplate>
+                </AssistView>
+            </AssistViews>
+        </SfAIAssistView>
+    </div>
+</div>
+@code {
+    private const string FallbackResponse = "We could not reach the AI service; please try again later.";
+
+    private SfAIAssistView sfAIAssistView = new SfAIAssistView();
+
+    private List<string> suggestions = AssistviewData.GetQuoteReplySuggestionData().ToList();
+
+    private CancellationTokenSource? cancellationTokenSource;
+
+    private async Task PromptRequest(AssistViewPromptRequestedEventArgs args)
+    {
+        cancellationTokenSource?.Dispose();
+        cancellationTokenSource = new CancellationTokenSource();
+
+        var result = await AIAssistService.GetAssistCompletionAsync(
+            args.Prompt,
+            cancellationToken: cancellationTokenSource.Token);
+
+        if (cancellationTokenSource.IsCancellationRequested)
+        {
+            return;
+        }
+
+        string response = result.HasValue ? result.Value.Response : FallbackResponse;
+
+        await sfAIAssistView.UpdateResponseAsync(response);
+        args.PromptSuggestions = AssistviewData.GetDefaultSuggestionData().ToList();
+    }
+
+    private void OnResponseStopped(ResponseStoppedEventArgs args)
+    {
+        cancellationTokenSource?.Cancel();
+    }
+
+    public void Dispose()
+    {
+        cancellationTokenSource?.Dispose();
+    }
+}
+<style>
+    .quote-reply-aiassistview {
+        height: 620px;
+        width: 70vw;
+        margin: 0 auto;
+    }
+
+    .quote-reply-aiassistview .banner-content .e-blockquote:before {
+        font-size: 35px;
+    }
+
+    @@media only screen and (max-width: 750px) {
+        .quote-reply-aiassistview {
+            width: 100%;
+        }
+    }
+</style>
