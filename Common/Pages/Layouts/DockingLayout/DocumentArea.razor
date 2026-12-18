@@ -1,0 +1,320 @@
+@page "/docking-layout/document-area"
+
+@using Syncfusion.Blazor
+@using Syncfusion.Blazor.Layouts
+@using Syncfusion.Blazor.Buttons
+@using Syncfusion.Blazor.Navigations
+@using Syncfusion.Blazor.Inputs
+@using Syncfusion.Blazor.Grids
+
+@*Hidden:Lines*@
+@inherits SampleBaseComponent
+@*End:Hidden*@
+
+<ActionDescription>
+    <p>
+        This sample builds an IDE-style workspace in Classic mode using split panes and tab groups. Pane IDs, sizes, flyout size, and close or maximize settings configure the document tabs and tool windows; floating is disabled, while auto-hide is enabled and the Toolbox is placed on the Start rail with <code>AutoHidePaneAsync</code>. <code>Created</code> captures the initial layout, and <code>LayoutChanged</code> records changes for undo. Use <code>SaveLayoutAsync</code> and <code>LoadLayoutAsync</code> to save and restore the layout, or <code>ResetLayoutAsync</code> to return to its initial arrangement.
+    </p>
+</ActionDescription>
+
+<div class="control-section vs-section">
+    <div class="vs-header">
+        <div class="vs-heading">
+            <h2>IDE Workspace</h2>
+            <span class="e-badge e-badge-primary e-badge-pill">Document Area</span>
+            <span class="e-badge e-badge-primary e-badge-pill">Auto Hide</span>
+            <span class="e-badge e-badge-primary e-badge-pill">Save and Restore</span>
+        </div>
+        <div class="vs-actions">
+            <SfButton IsPrimary="true" OnClick="SaveAsync">Save Layout</SfButton>
+            <SfButton OnClick="RestoreAsync">Restore Layout</SfButton>
+            <SfButton OnClick="ResetAsync">Reset</SfButton>
+            <SfButton IconCss="e-icons e-undo" OnClick="UndoAsync">Undo</SfButton>
+        </div>
+    </div>
+    <p class="vs-instruction"><span class="e-icons e-circle-info" aria-hidden="true"></span> Try it: hover the Toolbox rail tab, drag Properties onto the Solution Explorer tabs, or maximize Program.cs from its tab.</p>
+
+    <div class="vs-frame">
+        <SfDockingLayout @ref="Dock" ID="vs-layout" Height="560px" AllowFloat="false" AllowAutoHide="true" LayoutMode="DockingLayoutMode.Classic"
+                         AutoHideOpenMode="AutoHideOpenMode.Hover" Created="OnCreated" LayoutChanged="LayoutChangedHandler" EnableDockNavigator="true">
+            <DockingLayoutPanes Orientation="Syncfusion.Blazor.Layouts.Orientation.Horizontal">
+                <DockingLayoutPane Id="toolbox" Title="Toolbox" Size="200px" FlyoutSize="240px" AllowClose="false" AllowMaximize="false">
+                    <ChildContent>
+                        <div class="vs-toolbox-search">
+                            <SfTextBox Placeholder="Search" ShowClearButton="true"></SfTextBox>
+                        </div>
+                        <SfTreeView TValue="TreeNode">
+                            <TreeViewFieldsSettings TValue="TreeNode" DataSource="@ToolboxData" Id="Id" Text="Name" Child="Children" Expanded="Expanded"></TreeViewFieldsSettings>
+                        </SfTreeView>
+                    </ChildContent>
+                </DockingLayoutPane>
+
+                <DockingLayoutSplit Orientation="Syncfusion.Blazor.Layouts.Orientation.Vertical">
+                    <DockingLayoutTabGroup Id="documents" ActivePaneId="program">
+                        <DockingLayoutPane Id="home" Title="Home.razor" IsDocument="true" IconCss="e-icons e-file-document">
+                            <ChildContent>
+                                <pre class="vs-code"><span class="tok-key">@@page</span> <span class="tok-str">"/"</span>
+
+&lt;<span class="tok-type">PageTitle</span>&gt;Home&lt;/<span class="tok-type">PageTitle</span>&gt;
+
+&lt;<span class="tok-type">h1</span>&gt;Hello, Docking Layout!&lt;/<span class="tok-type">h1</span>&gt;</pre>
+                            </ChildContent>
+                        </DockingLayoutPane>
+                        <DockingLayoutPane Id="notes" Title="NotesPage.razor" IsDocument="true" IconCss="e-icons e-file-document">
+                            <ChildContent>
+                                <pre class="vs-code"><span class="tok-key">@@page</span> <span class="tok-str">"/notes"</span>
+
+&lt;<span class="tok-type">h3</span>&gt;Notes&lt;/<span class="tok-type">h3</span>&gt;
+
+<span class="tok-key">@@code</span> {
+    <span class="tok-key">private</span> <span class="tok-type">List</span>&lt;<span class="tok-key">string</span>&gt; notes = <span class="tok-key">new</span>();
+}</pre>
+                            </ChildContent>
+                        </DockingLayoutPane>
+                        <DockingLayoutPane Id="program" Title="Program.cs" IsDocument="true" IconCss="e-icons e-file-document">
+                            <ChildContent>
+                                <pre class="vs-code"><span class="tok-key">var</span> builder = <span class="tok-type">WebApplication</span>.<span class="tok-fn">CreateBuilder</span>(args);
+
+builder.Services.<span class="tok-fn">AddRazorComponents</span>();
+builder.Services.<span class="tok-fn">AddSyncfusionBlazor</span>();
+
+<span class="tok-key">var</span> app = builder.<span class="tok-fn">Build</span>();
+
+<span class="tok-com">// Razor components are interactive server components</span>
+app.<span class="tok-fn">MapRazorComponents</span>&lt;<span class="tok-type">App</span>&gt;()
+   .<span class="tok-fn">AddInteractiveServerRenderMode</span>();
+
+app.<span class="tok-fn">Run</span>();</pre>
+                            </ChildContent>
+                        </DockingLayoutPane>
+                    </DockingLayoutTabGroup>
+                    <DockingLayoutPane Id="errors" Title="Error List" Size="30%" AllowClose="false">
+                        <ChildContent>
+                            <SfGrid DataSource="@Errors" Height="100%">
+                                <GridColumns>
+                                    <GridColumn Field="@nameof(ErrorItem.Description)" HeaderText="Description" Width="320"></GridColumn>
+                                    <GridColumn Field="@nameof(ErrorItem.File)" HeaderText="File" Width="150"></GridColumn>
+                                    <GridColumn Field="@nameof(ErrorItem.Line)" HeaderText="Line" Width="70" TextAlign="TextAlign.Right"></GridColumn>
+                                </GridColumns>
+                            </SfGrid>
+                        </ChildContent>
+                    </DockingLayoutPane>
+                </DockingLayoutSplit>
+
+                <DockingLayoutSplit Orientation="Syncfusion.Blazor.Layouts.Orientation.Vertical" Size="280px">
+                    <DockingLayoutTabGroup Id="right-tools" ActivePaneId="solution">
+                        <DockingLayoutPane Id="solution" Title="Solution Explorer" AllowClose="false">
+                            <ChildContent>
+                                <SfTreeView TValue="TreeNode" SelectedNodes="@SelectedNodes">
+                                    <TreeViewFieldsSettings TValue="TreeNode" DataSource="@SolutionData" Id="Id" Text="Name" IconCss="Icon" Child="Children" Expanded="Expanded"></TreeViewFieldsSettings>
+                                </SfTreeView>
+                            </ChildContent>
+                        </DockingLayoutPane>
+                        <DockingLayoutPane Id="git" Title="Git Changes" AllowClose="false">
+                            <ChildContent>
+                                <div class="vs-note">No pending changes on <strong>main</strong>.</div>
+                            </ChildContent>
+                        </DockingLayoutPane>
+                    </DockingLayoutTabGroup>
+                    <DockingLayoutPane Id="properties" Title="Properties" Size="40%" AllowClose="false">
+                        <ChildContent>
+                            <div class="vs-note">Program.cs File properties</div>
+                            <table class="vs-properties">
+                                <tr><th scope="row">Build Action</th><td>Compile</td></tr>
+                                <tr><th scope="row">Copy to Output</th><td>Do not copy</td></tr>
+                                <tr><th scope="row">File Name</th><td>Program.cs</td></tr>
+                                <tr><th scope="row">Encoding</th><td>UTF-8</td></tr>
+                            </table>
+                        </ChildContent>
+                    </DockingLayoutPane>
+                </DockingLayoutSplit>
+            </DockingLayoutPanes>
+        </SfDockingLayout>
+        <div class="vs-statusbar" role="status" aria-live="polite">
+            <span>@Status</span>
+            <span class="vs-statusbar-right"><span>Ln 12, Col 8</span><span>main</span><span>UTF-8</span></span>
+        </div>
+    </div>
+</div>
+
+@code {
+    private SfDockingLayout? Dock { get; set; }
+    private string Status { get; set; } = "Ready";
+    private string? SavedLayout { get; set; }
+    private bool Suppress { get; set; }
+    private readonly List<string> History = new();
+    private string[] SelectedNodes { get; set; } = new[] { "program" };
+
+    public class TreeNode
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string? Icon { get; set; }
+        public bool Expanded { get; set; } = true;
+        public List<TreeNode>? Children { get; set; }
+    }
+
+    public class ErrorItem
+    {
+        public string Description { get; set; } = string.Empty;
+        public string File { get; set; } = string.Empty;
+        public int Line { get; set; }
+    }
+
+    private List<TreeNode> ToolboxData = new()
+    {
+        new() { Id = "layouts", Name = "Layouts", Children = new()
+        {
+            new() { Id = "docking", Name = "Docking Layout" },
+            new() { Id = "splitter", Name = "Splitter" },
+            new() { Id = "dashboard", Name = "Dashboard Layout" }
+        } },
+        new() { Id = "data", Name = "Data", Children = new()
+        {
+            new() { Id = "grid", Name = "DataGrid" },
+            new() { Id = "treeview", Name = "TreeView" },
+            new() { Id = "listview", Name = "ListView" }
+        } },
+        new() { Id = "inputs", Name = "Inputs", Children = new()
+        {
+            new() { Id = "button", Name = "Button" },
+            new() { Id = "textbox", Name = "TextBox" }
+        } }
+    };
+
+    private List<TreeNode> SolutionData = new()
+    {
+        new() { Id = "solution-root", Name = "Solution 'DockingDemo'", Icon = "e-icons e-folder", Children = new()
+        {
+            new() { Id = "components", Name = "Components", Icon = "e-icons e-folder", Children = new()
+            {
+                new() { Id = "layout", Name = "Layout", Icon = "e-icons e-folder" },
+                new() { Id = "pages", Name = "Pages", Icon = "e-icons e-folder", Children = new()
+                {
+                    new() { Id = "home-file", Name = "Home.razor", Icon = "e-icons e-file-document" },
+                    new() { Id = "notes-file", Name = "NotesPage.razor", Icon = "e-icons e-file-document" }
+                } },
+                new() { Id = "app-file", Name = "App.razor", Icon = "e-icons e-file-document" }
+            } },
+            new() { Id = "wwwroot", Name = "wwwroot", Icon = "e-icons e-folder" },
+            new() { Id = "program", Name = "Program.cs", Icon = "e-icons e-file-document" },
+            new() { Id = "settings", Name = "appsettings.json", Icon = "e-icons e-file-document" }
+        } }
+    };
+
+    private List<ErrorItem> Errors = new()
+    {
+        new() { Description = "CS8618: Non-nullable property must contain a non-null value", File = "Program.cs", Line = 42 },
+        new() { Description = "CS1998: This async method lacks 'await' operators and will run synchronously", File = "NotesPage.razor", Line = 18 },
+        new() { Description = "IDE0090: 'new' expression can be simplified", File = "DockingLayout.razor", Line = 7 }
+    };
+
+    private async Task OnCreated(object args)
+    {
+        await SendToRailAsync();
+        await RecordSnapshotAsync();
+    }
+
+    private async Task SendToRailAsync()
+    {
+        Suppress = true;
+        // The pane can register just after Created, so retry a few times.
+        for (int attempt = 0; attempt < 5; attempt++)
+        {
+            if (await Dock!.AutoHidePaneAsync("toolbox", DockEdge.Start))
+            {
+                break;
+            }
+            await Task.Delay(100);
+        }
+        Suppress = false;
+    }
+
+    private async Task RecordSnapshotAsync()
+    {
+        History.Add(await Dock!.SaveLayoutAsync());
+        StateHasChanged();
+    }
+
+    private void LayoutChangedHandler(LayoutChangeEventArgs args)
+    {
+        if (Suppress || (History.Count > 0 && History[^1] == args.Layout))
+        {
+            return;
+        }
+        History.Add(args.Layout);
+        if (History.Count > 20)
+        {
+            History.RemoveAt(0);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        SavedLayout = await Dock!.SaveLayoutAsync();
+        Status = "Layout saved";
+    }
+
+    private async Task RestoreAsync()
+    {
+        if (SavedLayout == null)
+        {
+            Status = "No saved layout yet. Select Save Layout first.";
+            return;
+        }
+        await Dock!.LoadLayoutAsync(SavedLayout);
+        Status = "Layout restored";
+    }
+
+    private async Task ResetAsync()
+    {
+        Suppress = true;
+        await Dock!.ResetLayoutAsync();
+        await Dock.AutoHidePaneAsync("toolbox", DockEdge.Start);
+        Suppress = false;
+        History.Clear();
+        await RecordSnapshotAsync();
+        Status = "Layout reset";
+    }
+
+    private async Task UndoAsync()
+    {
+        if (History.Count < 2)
+        {
+            Status = "Nothing to undo";
+            return;
+        }
+        History.RemoveAt(History.Count - 1);
+        Suppress = true;
+        await Dock!.LoadLayoutAsync(History[^1]);
+        Suppress = false;
+        Status = "Last action undone";
+    }
+}
+
+<style>
+    .vs-section .vs-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .vs-section .vs-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .vs-section .vs-heading h2 { margin: 0; font-size: 22px; }
+    .vs-section .vs-actions { display: flex; gap: 8px; }
+    .vs-section .vs-instruction { margin: 8px 0; opacity: .8; }
+    .vs-section .vs-frame { border: 1px solid rgba(128, 128, 128, .4); border-radius: 4px; overflow: hidden; }
+    .vs-section .vs-toolbox-search { padding: 4px 0 4px 0; }
+    .vs-section .vs-code { margin: 0; padding: 12px 16px; font: 14px/1.6 Consolas, "Courier New", monospace; }
+    .vs-section .tok-key { color: #0000ff; }
+    body[class*="dark"] .vs-section .tok-key { color: #569cd6; }
+    .vs-section .tok-type { color: #267f99; }
+    body[class*="dark"] .vs-section .tok-type { color: #4ec9b0; }
+    .vs-section .tok-fn { color: #795e26; }
+    body[class*="dark"] .vs-section .tok-fn { color: #dcdcaa; }
+    .vs-section .tok-str { color: #a31515; }
+    body[class*="dark"] .vs-section .tok-str { color: #ce9178; }
+    .vs-section .tok-com { color: #008000; }
+    body[class*="dark"] .vs-section .tok-com { color: #6a9955; }
+    .vs-section .vs-note { padding: 8px 12px; opacity: .8; }
+    .vs-section .vs-properties { width: 100%; border-collapse: collapse; }
+    .vs-section .vs-properties th, .vs-section .vs-properties td { padding: 6px 12px; text-align: left; border-top: 1px solid rgba(128, 128, 128, .35); }
+    .vs-section .vs-properties th { font-weight: 400; opacity: .75; }
+    .vs-section .vs-statusbar { display: flex; justify-content: space-between; padding: 4px 12px; background: #007acc; color: #fff; font-size: 13px; }
+    .vs-section .vs-statusbar-right { display: flex; gap: 16px; }
+</style>

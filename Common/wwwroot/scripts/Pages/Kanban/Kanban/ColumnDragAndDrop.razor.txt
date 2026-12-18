@@ -1,0 +1,466 @@
+@page "/kanban/column-drag-and-drop"
+
+@using Syncfusion.Blazor.KanbanDemo
+@using Syncfusion.Blazor.Kanban
+@*Hidden:Lines*@
+@inherits SampleBaseComponent;
+@*End:Hidden*@
+
+<ActionDescription>
+<p>
+This sample demonstrates column drag-and-drop support in the Blazor Kanban component. The feature allows columns to be reordered dynamically, enabling flexible workflow organization while preserving the associated card data and column state.
+</p>
+
+    <p>
+        Column drag-and-drop enables users to dynamically reorder workflow stages by dragging columns to different positions on the Kanban board. This provides a flexible way to customize the workflow layout without affecting the underlying card data.
+    </p>
+
+    <p>
+        When the <a class="e-kanban-Column-draganddrop-reference-link" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Kanban.SfKanban-1.html"
+		   target="_blank" rel="noopener">AllowColumnDragAndDrop</a> property is enabled, columns can be moved directly within the board, and the updated order is reflected immediately in the user interface. All cards associated with a column move together with it, preserving their status and relationships.
+    </p>
+
+    <p>
+        During the reordering process, column configurations and card associations are maintained, ensuring data consistency while allowing teams to adapt the workflow structure based on changing business requirements.
+    </p>
+    <p>
+        For more information, refer to the <a class="e-kanban-Column-draganddrop-reference-link" href="https://help.syncfusion.com/gantt-sdk/blazor/kanban/columns"
+		   target="_blank" rel="noopener">documentation</a>.
+    </p>
+</ActionDescription>
+
+<div class="col-lg-12 control-section">
+    <SfKanban KeyField="Status" DataSource="@CardData" AllowColumnDragAndDrop="true" Height="500px">
+        <KanbanColumns>
+            <KanbanColumn HeaderText="Green Bean" KeyField="@(new List<string>() { "Green Bean" })"></KanbanColumn>
+            <KanbanColumn HeaderText="Roasting" KeyField="@(new List<string>() { "Roasting" })"></KanbanColumn>
+            <KanbanColumn HeaderText="Cooling" KeyField="@(new List<string>() { "Cooling" })"></KanbanColumn>
+            <KanbanColumn HeaderText="Packaging" KeyField="@(new List<string>() { "Packaging" })"></KanbanColumn>
+            <KanbanColumn HeaderText="Sold" KeyField="@(new List<string>() { "Sold" })"></KanbanColumn>
+        </KanbanColumns>
+        <KanbanCardSettings HeaderField="Id" ContentField="Summary">
+            <Template>
+                @{
+                    KanbanDataModel card = (KanbanDataModel)context;
+                    <div class="stacked-card" style="border-left-color: @card.Color;">
+                        <div class="sc-header">
+                            <span class="sc-id">@card.Id</span>
+                            <span class="sc-priority" data-priority="@card.Priority">
+                                <span class="sc-priority-dot"></span>
+                                @card.Priority
+                            </span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(card.Title))
+                        {
+                            <div class="sc-title">@card.Title</div>
+                        }
+                        <div class="sc-content">@card.Summary</div>
+                        <div class="sc-tags">
+                            @if (card.CardTags != null)
+                            {
+                                @foreach (string tag in card.CardTags)
+                                {
+                                    <span class="sc-tag">@tag</span>
+                                }
+                            }
+                        </div>
+                        <div class="sc-footer">
+                            <div class="sc-type">
+                                <span class="sc-type-icon"></span>
+                                <span>@card.Type</span>
+                            </div>
+                            <div class="sc-assignee">
+                                <span class="sc-avatar" style="background: @card.Color;">
+                                    @GetInitials(card.Title)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </Template>
+        </KanbanCardSettings>
+    </SfKanban>
+</div>
+
+<style>
+    /* Card Container */
+    .stacked-card {
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        padding: 0;
+        border-left: 4px solid #5C6BC0;
+        transition: all 0.2s ease;
+        overflow: hidden;
+        display: block;
+        line-height: normal;
+    }
+
+    .stacked-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        transform: translateY(-1px);
+    }
+
+    .stacked-card:active {
+        cursor: grabbing;
+    }
+
+    /* Header */
+    .sc-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 14px 6px 14px;
+    }
+
+    .sc-id {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .sc-priority {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 10px;
+        text-transform: uppercase;
+        line-height: normal;
+    }
+
+    .sc-priority-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .sc-priority[data-priority="High"] {
+        background: #ffebee;
+        color: var(--color-sf-warning-bg-color);
+    }
+    .sc-priority[data-priority="High"] .sc-priority-dot {
+        background: var(--color-sf-warning-bg-color);
+    }
+
+    .sc-priority[data-priority="Normal"] {
+        background: #e3f2fd;
+        color: var(--color-sf-primary-label-color);
+    }
+    .sc-priority[data-priority="Normal"] .sc-priority-dot {
+        background: var(--color-sf-primary-label-color);
+    }
+
+    .sc-priority[data-priority="Low"] {
+        background: #e8f5e9;
+        color: var(--color-sf-success-dark);
+    }
+    .sc-priority[data-priority="Low"] .sc-priority-dot {
+        background: var(--color-sf-success-dark);
+    }
+
+    .sc-priority[data-priority="Critical"],
+    .sc-priority[data-priority="Release Breaker"] {
+        background: #fff3e0;
+        color: #dc3545;
+    }
+    .sc-priority[data-priority="Critical"] .sc-priority-dot,
+    .sc-priority[data-priority="Release Breaker"] .sc-priority-dot {
+        background: #dc3545;
+    }
+
+    /* --- Low priority --- */
+    .material3 .sc-priority[data-priority="Low"],
+    .material3-dark .sc-priority[data-priority="Low"] {
+        color: #4d831e;
+    }
+    .material3 .sc-priority[data-priority="Low"] .sc-priority-dot,
+    .material3-dark .sc-priority[data-priority="Low"] .sc-priority-dot {
+        background: #4d831e;
+    }
+
+    .fluent .sc-priority[data-priority="Low"],
+    .fluent-dark .sc-priority[data-priority="Low"] {
+        color: #0b6a0b;
+    }
+    .fluent .sc-priority[data-priority="Low"] .sc-priority-dot,
+    .fluent-dark .sc-priority[data-priority="Low"] .sc-priority-dot {
+        background: #0b6a0b;
+    }
+
+    .material .sc-priority[data-priority="Low"],
+    .material-dark .sc-priority[data-priority="Low"] {
+        color: #4d831e;
+    }
+    .material .sc-priority[data-priority="Low"] .sc-priority-dot,
+    .material-dark .sc-priority[data-priority="Low"] .sc-priority-dot {
+        background: #4d831e;
+    }
+
+    .bootstrap4 .sc-priority[data-priority="Low"],
+    .bootstrap4-dark .sc-priority[data-priority="Low"] {
+        color: #28a745;
+    }
+    .bootstrap4 .sc-priority[data-priority="Low"] .sc-priority-dot,
+    .bootstrap4-dark .sc-priority[data-priority="Low"] .sc-priority-dot {
+        background: #28a745;
+    }
+
+    .highcontrast .sc-priority[data-priority="Low"],
+    .highcontrast-dark .sc-priority[data-priority="Low"] {
+        color: #166600;
+    }
+    .highcontrast .sc-priority[data-priority="Low"] .sc-priority-dot,
+    .highcontrast-dark .sc-priority[data-priority="Low"] .sc-priority-dot {
+        background: #166600;
+    }
+
+    .fabric .sc-priority[data-priority="Low"],
+    .fabric-dark .sc-priority[data-priority="Low"] {
+        color: #4d831e;
+    }
+    .fabric .sc-priority[data-priority="Low"] .sc-priority-dot,
+    .fabric-dark .sc-priority[data-priority="Low"] .sc-priority-dot {
+        background: #4d831e;
+    }
+
+    /* --- Normal priority --- */
+    .material3 .sc-priority[data-priority="Normal"],
+    .material3-dark .sc-priority[data-priority="Normal"] {
+        color: #0677d5;
+    }
+    .material3 .sc-priority[data-priority="Normal"] .sc-priority-dot,
+    .material3-dark .sc-priority[data-priority="Normal"] .sc-priority-dot {
+        background: #0677d5;
+    }
+
+    .material .sc-priority[data-priority="Normal"],
+    .material-dark .sc-priority[data-priority="Normal"] {
+        color: #0677d5;
+    }
+    .material .sc-priority[data-priority="Normal"] .sc-priority-dot,
+    .material-dark .sc-priority[data-priority="Normal"] .sc-priority-dot {
+        background: #0677d5;
+    }
+
+    .fluent .sc-priority[data-priority="Normal"],
+    .fluent-dark .sc-priority[data-priority="Normal"] {
+        color: #0078d4;
+    }
+    .fluent .sc-priority[data-priority="Normal"] .sc-priority-dot,
+    .fluent-dark .sc-priority[data-priority="Normal"] .sc-priority-dot {
+        background: #0078d4;
+    }
+
+    .bootstrap4 .sc-priority[data-priority="Normal"],
+    .bootstrap4-dark .sc-priority[data-priority="Normal"] {
+        color: #17a2b8;
+    }
+    .bootstrap4 .sc-priority[data-priority="Normal"] .sc-priority-dot,
+    .bootstrap4-dark .sc-priority[data-priority="Normal"] .sc-priority-dot {
+        background: #17a2b8;
+    }
+
+    .highcontrast .sc-priority[data-priority="Normal"],
+    .highcontrast-dark .sc-priority[data-priority="Normal"] {
+        color: #0056b3;
+    }
+    .highcontrast .sc-priority[data-priority="Normal"] .sc-priority-dot,
+    .highcontrast-dark .sc-priority[data-priority="Normal"] .sc-priority-dot {
+        background: #0056b3;
+    }
+
+    .fabric .sc-priority[data-priority="Normal"],
+    .fabric-dark .sc-priority[data-priority="Normal"] {
+        color: #0078d6;
+    }
+    .fabric .sc-priority[data-priority="Normal"] .sc-priority-dot,
+    .fabric-dark .sc-priority[data-priority="Normal"] .sc-priority-dot {
+        background: #0078d6;
+    }
+
+    /* --- High priority --- */
+    .material3 .sc-priority[data-priority="High"],
+    .material3-dark .sc-priority[data-priority="High"] {
+        color: #d74113;
+    }
+    .material3 .sc-priority[data-priority="High"] .sc-priority-dot,
+    .material3-dark .sc-priority[data-priority="High"] .sc-priority-dot {
+        background: #d74113;
+    }
+
+    .material .sc-priority[data-priority="High"],
+    .material-dark .sc-priority[data-priority="High"] {
+        color: #d74113;
+    }
+    .material .sc-priority[data-priority="High"] .sc-priority-dot,
+    .material-dark .sc-priority[data-priority="High"] .sc-priority-dot {
+        background: #d74113;
+    }
+
+    .fluent .sc-priority[data-priority="High"],
+    .fluent-dark .sc-priority[data-priority="High"] {
+        color: #ca5010;
+    }
+    .fluent .sc-priority[data-priority="High"] .sc-priority-dot,
+    .fluent-dark .sc-priority[data-priority="High"] .sc-priority-dot {
+        background: #ca5010;
+    }
+
+    .bootstrap4 .sc-priority[data-priority="High"],
+    .bootstrap4-dark .sc-priority[data-priority="High"] {
+        color: #fd7e14;
+    }
+    .bootstrap4 .sc-priority[data-priority="High"] .sc-priority-dot,
+    .bootstrap4-dark .sc-priority[data-priority="High"] .sc-priority-dot {
+        background: #fd7e14;
+    }
+
+    .highcontrast .sc-priority[data-priority="High"],
+    .highcontrast-dark .sc-priority[data-priority="High"] {
+        color: #ff6161;
+    }
+    .highcontrast .sc-priority[data-priority="High"] .sc-priority-dot,
+    .highcontrast-dark .sc-priority[data-priority="High"] .sc-priority-dot {
+        background: #ff6161;
+    }
+
+    .fabric .sc-priority[data-priority="High"],
+    .fabric-dark .sc-priority[data-priority="High"] {
+        color: #d83b01;
+    }
+    .fabric .sc-priority[data-priority="High"] .sc-priority-dot,
+    .fabric-dark .sc-priority[data-priority="High"] .sc-priority-dot {
+        background: #d83b01;
+    }
+
+    .bootstrap5.3 .sc-priority[data-priority="High"],
+    .bootstrap5.3-dark .sc-priority[data-priority="High"] {
+        color: #fd7e14 !important;
+    }
+
+    .bootstrap5.3 .sc-priority[data-priority="Normal"],
+    .bootstrap5.3-dark .sc-priority[data-priority="Normal"] {
+        color: #0078d6 !important;
+    }
+
+    .bootstrap5.3 .sc-priority[data-priority="Normal"] .sc-priority-dot,
+    .bootstrap5.3-dark .sc-priority[data-priority="Normal"] .sc-priority-dot {
+        background: #0078d6 !important;
+    }
+
+    .tailwind3 .sc-priority[data-priority="Normal"] .sc-priority-dot, .fluent2-highcontrast .sc-priority[data-priority="Normal"] .sc-priority-dot, .bootstrap5 .sc-priority[data-priority="Normal"] .sc-priority-dot,
+    .tailwind3-dark .sc-priority[data-priority="Normal"] .sc-priority-dot, .fluent2-highcontrast .sc-priority[data-priority="Normal"], .bootstrap5-dark .sc-priority[data-priority="Normal"] .sc-priority-dot {
+        background: #0078d6 !important;
+    }
+
+    .tailwind3 .sc-priority[data-priority="Normal"] .sc-priority-dot,
+    .tailwind3-dark .sc-priority[data-priority="Normal"] .sc-priority-dot {
+        background: #0078d6 !important;
+    }
+
+    /* Title */
+    .sc-title {
+        font-size: 14px;
+        font-weight: 600;
+        padding: 8px 14px 4px 14px;
+        line-height: 1.3;
+        word-wrap: break-word;
+    }
+
+    /* Content */
+    .sc-content {
+        font-size: 12px;
+        line-height: 1.5;
+        padding: 0 14px 10px 14px;
+        word-wrap: break-word;
+    }
+
+    /* Tags */
+    .sc-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 0 14px 10px 14px;
+    }
+
+    .sc-tag {
+        background: #f0f4f8;
+        color: #5a6c7d;
+        font-size: 10px;
+        font-weight: 500;
+        padding: 3px 8px;
+        border-radius: 10px;
+        line-height: 1.2;
+        display: inline-block;
+    }
+
+    /* Footer */
+    .sc-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 14px;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .sc-type {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    .sc-type-icon {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235C6BC0'><path d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z'/></svg>");
+        background-size: contain;
+        background-repeat: no-repeat;
+    }
+
+    .sc-assignee {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .sc-avatar {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .sc-name {
+        font-size: 11px;
+        font-weight: 500;
+        max-width: 100px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+</style>
+
+@code {
+    private IReadOnlyCollection<KanbanDataModel> CardData = KanbanDataModel.GetCoffeeRoasteryBatches();
+
+    private string GetInitials(string? name)
+    {
+        if (string.IsNullOrEmpty(name)) return "?";
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2)
+            return $"{parts[0][0]}{parts[1][0]}".ToUpper();
+        return name.Substring(0, Math.Min(2, name.Length)).ToUpper();
+    }
+}

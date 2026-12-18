@@ -1,0 +1,104 @@
+﻿@page "/datagrid/conditional-row-selection"
+
+@using Syncfusion.Blazor.Grids
+@*Hidden:Lines*@
+@using BlazorDemos
+@inherits SampleBaseComponent
+@inject NavigationManager NavigationManager
+
+
+@*End:Hidden*@
+
+<ActionDescription>
+<p>This sample demonstrates conditional row selection in the DataGrid using checkbox selection. It allows users to select only active orders based on specified conditions.</p>
+
+  <p>In this demo, conditional row selection is implemented using the <a rel="noopener" target='_blank' href='https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Grids.GridSelectionSettings.html#Syncfusion_Blazor_Grids_GridSelectionSettings_IsRowSelectable' aria-label="Navigate to the IsRowSelectable property reference for GridSelectionSettings">IsRowSelectable</a> property of the <a rel="noopener" target='_blank' href='https://help.syncfusion.com/cr/aspnetcore-blazor/Syncfusion.Blazor.Grids.GridSelectionSettings.html' aria-label="Navigate to the class reference for GridSelectionSettings">GridSelectionSettings</a> component. The callback receives each row's data and returns <strong>false</strong> for orders with <strong>Delivered</strong> or <strong>Canceled</strong> status, preventing those rows from being selected. By default, all rows are selectable.</p>
+
+  <p>Selection is persisted by enabling the <a rel="noopener" target='_blank' href='https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Grids.GridSelectionSettings.html#Syncfusion_Blazor_Grids_GridSelectionSettings_PersistSelection' aria-label="Navigate to the PersistSelection property reference for GridSelectionSettings">PersistSelection</a> property. With this setting, selected rows remain checked across grid operations such as paging, sorting, filtering, and scrolling. Persist selection requires at least one column to be defined as a primary key using the <a rel="noopener" target='_blank' href='https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Grids.GridColumn.html#Syncfusion_Blazor_Grids_GridColumn_IsPrimaryKey' aria-label="Navigate to the IsPrimaryKey property reference for Grid column">IsPrimaryKey</a> property. In this sample, the <strong>Order ID</strong> column is configured as the primary key.</p>
+
+  <p>More information about conditional row selection can be found in the <a rel="noopener" target='_blank' href='https://help.syncfusion.com/grid-sdk/blazor/data-grid/selection' aria-label="Navigate to the documentation for selection in DataGrid component">selection documentation</a>.</p>
+
+  <p>Looking for the full Blazor DataGrid component overview, features, pricing, and documentation? Visit our <a rel="noopener" target='_blank' href='https://www.syncfusion.com/blazor-components/blazor-datagrid' aria-label="Navigate to the Blazor DataGrid FT page">Blazor DataGrid component</a> page.</p>
+</ActionDescription>
+
+<div class="col-lg-12 control-section">
+    <div class="content-wrapper">
+        <div class="row">
+            <SfGrid DataSource="@GridData" Height="500" AllowPaging="true" AllowSorting="true" AllowFiltering="true" Toolbar="@(new List<string>() { "Edit", "Update", "Cancel" })">
+                <GridSelectionSettings PersistSelection="true" CheckboxOnly="true" IsRowSelectable="@IsSelectable"></GridSelectionSettings>
+                <GridFilterSettings Type="Syncfusion.Blazor.Grids.FilterType.Excel"></GridFilterSettings>
+                <GridPageSettings PageSize="10" PageCount="12"></GridPageSettings>
+                <GridEditSettings AllowEditing="true"></GridEditSettings>
+                <GridColumns>
+                    <GridColumn Type="ColumnType.CheckBox" Width="50" AllowEditing="false"></GridColumn>
+                    <GridColumn Field=@nameof(OrderTrack.OrderID) HeaderText="Order ID" IsPrimaryKey="true" Width="110" AllowEditing="false"></GridColumn>
+                    <GridColumn Field=@nameof(OrderTrack.CustomerName) HeaderText="Customer Name" Width="150" AllowEditing="false"></GridColumn>
+                    <GridColumn Field=@nameof(OrderTrack.Product) HeaderText="Product" Width="140" AllowEditing="false">
+                        <Template>
+                            @{
+                                var order = (context as OrderTrack);
+                            }
+                            <img class="photo"
+                                 src="@NavigationManager.ToAbsoluteUri($"{SampleService?.WebAssetsPath}images/data-grid/conditionalrow/{order?.Product}.png")"
+                                 alt="@order?.Product" />
+                            <span>@order?.Product</span>
+                        </Template>
+                    </GridColumn>
+                    <GridColumn Field=@nameof(OrderTrack.Amount) HeaderText="Amount" Format="C2" TextAlign="TextAlign.Right" Width="100" AllowEditing="false"></GridColumn>
+                    <GridColumn Field=@nameof(OrderTrack.OrderDate) HeaderText="Order Date" Format="d" Type="ColumnType.Date" TextAlign="TextAlign.Right" Width="120" AllowEditing="false"></GridColumn>
+                    <GridColumn Field=@nameof(OrderTrack.Status) HeaderText="Status" EditType="EditType.DropDownEdit" Width="150">
+                        <Template>
+                            @{
+                                var order = context as OrderTrack;
+                                var imageName = order?.Status?.ToLowerInvariant().Replace(" ", "-");
+                            }
+
+                            <img class="status-icon"
+                                src="@NavigationManager.ToAbsoluteUri($"{SampleService?.WebAssetsPath}images/data-grid/conditionalrow/{imageName}.svg")"
+                                alt="@order?.Status" />
+                            <span>@order?.Status</span>
+                        </Template>
+                    </GridColumn>
+                </GridColumns>
+            </SfGrid>
+        </div>
+    </div>
+</div>
+
+@code{
+    public IReadOnlyList<OrderTrack>? GridData { get; set; }
+
+    protected override void OnInitialized()
+    {
+        GridData = OrderTrack.GetAllRecords();
+    }
+
+    private bool IsSelectable(object data)
+    {
+        var order = (OrderTrack)data;
+        return order.Status != "Delivered" && order.Status != "Canceled";
+    }
+}
+@*Hidden:Lines*@
+<style>
+
+    .status-icon {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        margin-right: 6px;
+        vertical-align: middle;
+    }
+
+    .photo {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        border: 2px solid #f0f0f0;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+</style>
+@*End:Hidden*@

@@ -1,0 +1,118 @@
+@page "/gantt-chart/infinite-timeline-scrolling"
+
+@using Syncfusion.Blazor.Gantt
+@using BlazorDemos.Pages.GanttChart.Data
+
+@*Hidden:Lines*@
+@inject SampleService SampleService
+@implements IDisposable
+@*End:Hidden*@
+
+<ActionDescription>
+	<p>
+		This sample demonstrates Infinite Timeline Scrolling in the
+		<a class="e-gantt-infinite-timeline-scrolling-reference-link" href="https://www.syncfusion.com/gantt-sdk/blazor-gantt-chart"
+		   target="_blank" rel="noopener">Blazor Gantt Chart</a>
+		using an enterprise product roadmap that spans multiple years.
+	</p>
+
+	<p>
+		The roadmap covers phases such as discovery, architecture, development, testing, launch, and post-launch optimization. The timeline initially displays a focused date range and automatically extends as horizontal navigation progresses, allowing the full project roadmap to be explored without predefined timeline boundaries.
+	</p>
+
+	<p>
+		When infinite timeline scrolling is enabled using the
+		<a class="e-gantt-infinite-timeline-scrolling-reference-link" href="https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Gantt.SfGantt-1.html#Syncfusion_Blazor_Gantt_SfGantt_1_EnableInfiniteTimelineScroll"
+		   target="_blank" rel="noopener">EnableInfiniteTimelineScroll</a>
+		property, the timeline automatically extends in the forward direction as navigation reaches the end of the current view using the horizontal scrollbar or the forward scroll arrow. In the backward direction, timeline extension occurs only when the backward scroll arrow is used. Extending the timeline affects only the visible timeline range and does not modify the underlying project dates.
+	</p>
+
+	<p>
+		This approach is useful for long-term planning scenarios where schedules extend across several years while maintaining a focused initial view of the current delivery window.
+	</p>
+
+	<p>
+		For more information, refer to the
+		<a class="e-gantt-infinite-timeline-scrolling-reference-link" href="https://blazor.syncfusion.com/documentation/gantt-chart/time-line"
+		   target="_blank" rel="noopener">documentation</a>.
+	</p>
+</ActionDescription>
+
+<div class="control-section e-gantt-infinite-timeline-scrolling-sample">
+	<SfGantt @ref="GanttInstance" TValue="RoadmapTaskData" DataSource="@TaskCollection" EnableInfiniteTimelineScroll="true"
+			 Height="450px" Width="100%" TreeColumnIndex="1" HighlightWeekends="true"
+			 ScrollToTaskbarOnClick="true">
+		<GanttTaskFields Id="TaskId" Name="TaskName" StartDate="StartDate" EndDate="EndDate"
+						 Duration="Duration" Progress="Progress" Dependency="Predecessor" ParentID="ParentId">
+		</GanttTaskFields>
+		<GanttColumns>
+			<GanttColumn Field="TaskId" HeaderText="Id" Visible="false" Width="80"></GanttColumn>
+			<GanttColumn Field="TaskName" HeaderText="Workstream" Width="260" ClipMode="Syncfusion.Blazor.Grids.ClipMode.EllipsisWithTooltip"></GanttColumn>
+			<GanttColumn Field="StartDate" HeaderText="Start Date" Format="dd MMM yyyy" Width="120"></GanttColumn>
+			<GanttColumn Field="EndDate" HeaderText="End Date" Format="dd MMM yyyy" Width="120"></GanttColumn>
+			<GanttColumn Field="Duration" HeaderText="Duration" Width="110"></GanttColumn>
+			<GanttColumn Field="Progress" HeaderText="Progress" Width="110" TextAlign="Syncfusion.Blazor.Grids.TextAlign.Center"></GanttColumn>
+			<GanttColumn Field="Predecessor" HeaderText="Dependency" Width="130"></GanttColumn>
+		</GanttColumns>
+		<GanttLabelSettings LeftLabel="TaskName" TValue="RoadmapTaskData"></GanttLabelSettings>
+		<GanttSplitterSettings ColumnIndex="2"></GanttSplitterSettings>
+		<GanttTimelineSettings ViewStartDate="@(new DateTime(2024, 1, 1))" ViewEndDate="@(new DateTime(2027, 6, 30))" TimelineUnitSize="60">
+			<GanttTopTierSettings Unit="TimelineViewMode.Year"></GanttTopTierSettings>
+			<GanttBottomTierSettings Unit="TimelineViewMode.Month"></GanttBottomTierSettings>
+		</GanttTimelineSettings>
+	</SfGantt>
+</div>
+
+@*Hidden:Lines*@
+@code {
+	protected override void OnInitialized()
+	{
+		if (SampleService != null)
+		{
+			SampleService.TouchMousePreferenceChanged += OnTouchMousePreferenceChanged;
+		}
+	}
+
+	private async void OnTouchMousePreferenceChanged()
+	{
+		if (GanttInstance == null)
+		{
+			return;
+		}
+		await GanttInstance.RefreshAsync();
+		await GanttInstance.CallStateHasChangedAsync();
+	}
+#if WASM
+	private bool _disposed;
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (!firstRender || _disposed || GanttInstance == null)
+		{
+			return;
+		}
+
+		await Task.Delay(30);
+
+		if (_disposed || GanttInstance == null)
+		{
+			return;
+		}
+
+		await GanttInstance.RefreshAsync().ConfigureAwait(true);
+	}
+#endif
+	public void Dispose()
+	{
+#if WASM
+		_disposed = true;
+#endif
+		SampleService.TouchMousePreferenceChanged -= OnTouchMousePreferenceChanged;
+	}
+
+}
+<style>
+	.container-fluid {
+		padding: 0px !important;
+	}
+</style>
+@*End:Hidden*@

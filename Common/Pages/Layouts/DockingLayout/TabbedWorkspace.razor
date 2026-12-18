@@ -1,0 +1,331 @@
+@page "/docking-layout/tabbed-workspace"
+
+@using Syncfusion.Blazor
+@using Syncfusion.Blazor.Layouts
+@using Syncfusion.Blazor.Lists
+@using Syncfusion.Blazor.Navigations
+@using Syncfusion.Blazor.SplitButtons
+@using Syncfusion.Blazor.Cards
+@using Syncfusion.Blazor.Grids
+
+@*Hidden:Lines*@
+@inherits SampleBaseComponent
+@*End:Hidden*@
+
+<ActionDescription>
+    <p>
+        The <code>DockingLayoutTabGroup</code> organizes <code>IsDocument</code> panes into a single tabbed document area. The tab group can remain empty, support overflow menus, and reopen closed panes with <code>OpenPaneAsync</code>. Dock pane headers to rearrange their positions, resize neighboring panes with live resizing, or use the Dock Navigator to select a drop target. <code>ActivePaneChanged</code>, <code>PaneDocked</code>, <code>PaneClosed</code>, and <code>OnResizeStop</code> report document and layout changes. This demo uses an email-style workspace to illustrate the tabbed pane behavior.
+    </p>
+</ActionDescription>
+
+<div class="control-section tw-section">
+    <div class="tw-header">
+        <div class="tw-heading">
+            <h2 class="tw-title">Email Workspace</h2>
+            <span class="e-badge e-badge-primary e-badge-pill">Tabbed Panels</span>
+            <span class="e-badge e-badge-primary e-badge-pill">Close and Reopen</span>
+        </div>
+        <SfDropDownButton Content="Recently Closed" IconCss="e-icons e-undo" CssClass="e-outline" Disabled="@(ClosedTabs.Count == 0)">
+            <DropDownMenuItems>
+                @foreach (var tab in ClosedTabs)
+                {
+                    <DropDownMenuItem Id="@tab.Id" Text="@tab.Title"></DropDownMenuItem>
+                }
+            </DropDownMenuItems>
+            <DropDownButtonEvents ItemSelected="OnReopen"></DropDownButtonEvents>
+        </SfDropDownButton>
+    </div>
+    <p class="tw-hint">Drag a panel header to any edge to dock it. Drag a separator to resize. Select a message to switch to its document tab. Reopen a closed tab from the Recently Closed menu.</p>
+
+    <SfDockingLayout @ref="Dock" Height="520px" EnableLiveResize="true" ActivePaneChanged="ActivePaneChangedHandler" PaneDocked="PaneDockedHandler" PaneClosed="PaneClosedHandler" OnResizeStop="OnResizeStop" EnableDockNavigator="true">
+        <DockingLayoutPanes Orientation="Syncfusion.Blazor.Layouts.Orientation.Horizontal">
+            <DockingLayoutPane Id="navigation" Title="Navigation" Size="220px" MinSize="160px" AllowClose="false" AllowFloat="false" AllowMaximize="false" AllowAutoHide="false">
+                <ChildContent>
+                    <SfListView TValue="NavItem" DataSource="@NavItems" CssClass="tw-nav">
+                        <ListViewFieldSettings TValue="NavItem" Id="Id" Text="Text" IconCss="Icon" GroupBy="Group"></ListViewFieldSettings>
+                        <ListViewTemplates TValue="NavItem">
+                            <Template>
+                                <div class="tw-nav-item">
+                                    <span class="@context.Icon" aria-hidden="true"></span>
+                                    <span class="tw-nav-text">@context.Text</span>
+                                    @if (context.Count > 0)
+                                    {
+                                        <span class="e-badge e-badge-pill e-badge-primary">@context.Count</span>
+                                    }
+                                </div>
+                            </Template>
+                        </ListViewTemplates>
+                    </SfListView>
+                </ChildContent>
+            </DockingLayoutPane>
+            <DockingLayoutPane Id="messages" Title="Message List" Size="440px" MinSize="260px" AllowClose="false" AllowFloat="false" AllowMaximize="false" AllowAutoHide="false">
+                <ChildContent>
+                    <SfGrid TValue="Message" DataSource="@Messages" Height="100%">
+                        <GridEvents TValue="Message" RowSelected="OnMessageSelected"></GridEvents>
+                        <GridColumns>
+                            <GridColumn Field="@nameof(Message.Sender)" HeaderText="Sender" Width="110"></GridColumn>
+                            <GridColumn Field="@nameof(Message.Subject)" HeaderText="Subject" Width="180"></GridColumn>
+                            <GridColumn Field="@nameof(Message.Preview)" HeaderText="Preview" Width="180"></GridColumn>
+                            <GridColumn Field="@nameof(Message.Time)" HeaderText="Time" Width="80"></GridColumn>
+                        </GridColumns>
+                    </SfGrid>
+                </ChildContent>
+            </DockingLayoutPane>
+            <DockingLayoutTabGroup Id="workspace-tabs" ActivePaneId="@ActivePaneId">
+                <DockingLayoutPane Id="@WelcomeId" Title="Welcome" IsDocument="true" IconCss="e-icons e-file-document" AllowClose="true" AllowFloat="false" AllowMaximize="true" AllowAutoHide="false">
+                    <ChildContent>
+                        <div class="tw-tab-content">
+                            <SfCard>
+                                <CardHeader Title="Welcome to the Email Workspace" SubTitle="Docking Layout with tabs"></CardHeader>
+                                <CardContent>
+                                    Select a message in the Message List to open it in a tab. Close a tab and bring it back from the Recently Closed menu.
+                                </CardContent>
+                            </SfCard>
+                        </div>
+                    </ChildContent>
+                </DockingLayoutPane>
+                <DockingLayoutPane Id="@InvoiceId" Title="Invoice INV-2048" IsDocument="true" IconCss="e-icons e-file-document" AllowClose="true" AllowFloat="false" AllowMaximize="true" AllowAutoHide="false">
+                    <ChildContent>
+                        <div class="tw-tab-content">
+                            <SfCard CssClass="tw-card">
+                                <CardHeader Title="Invoice INV-2048" SubTitle="Maria Santos - Today, 9:42 AM"></CardHeader>
+                                <CardContent>
+                                    <table class="tw-invoice">
+                                        <tr><td>UI Component License</td><td>$9,950.00</td></tr>
+                                        <tr><td>Priority Support</td><td>$1,200.00</td></tr>
+                                        <tr class="tw-total"><td>Total</td><td>$11,150.00</td></tr>
+                                    </table>
+                                </CardContent>
+                            </SfCard>
+                            <SfCard CssClass="tw-card tw-attachment">
+                                <CardContent>
+                                    <span class="e-icons e-attachment" aria-hidden="true"></span>
+                                    <strong>INV-2048.pdf</strong> <span class="tw-muted">128 KB</span>
+                                </CardContent>
+                            </SfCard>
+                        </div>
+                    </ChildContent>
+                </DockingLayoutPane>
+                @foreach (var tab in AllTabs.Where(tab => tab.Id != WelcomeId && tab.Id != InvoiceId))
+                {
+                    <DockingLayoutPane Id="@tab.Id" Title="@tab.Title" IsDocument="true" IconCss="e-icons e-file-document" AllowClose="true" AllowFloat="false" AllowMaximize="true" AllowAutoHide="false">
+                        <ChildContent>
+                            <div class="tw-tab-content">
+                                <SfCard CssClass="tw-card">
+                                    <CardHeader Title="@tab.Title" SubTitle="@tab.From"></CardHeader>
+                                    <CardContent>@tab.Body</CardContent>
+                                </SfCard>
+                            </div>
+                        </ChildContent>
+                    </DockingLayoutPane>
+                }
+            </DockingLayoutTabGroup>
+        </DockingLayoutPanes>
+    </SfDockingLayout>
+
+    <div class="tw-status" role="status" aria-live="polite">@Status</div>
+</div>
+
+@code {
+    private const string WelcomeId = "welcome";
+    private const string InvoiceId = "invoice";
+    private SfDockingLayout? Dock { get; set; }
+
+    public class NavItem
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Text { get; set; } = string.Empty;
+        public string Icon { get; set; } = string.Empty;
+        public string Group { get; set; } = string.Empty;
+        public int Count { get; set; }
+    }
+
+    public class Message
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Sender { get; set; } = string.Empty;
+        public string Subject { get; set; } = string.Empty;
+        public string Preview { get; set; } = string.Empty;
+        public string Time { get; set; } = string.Empty;
+    }
+
+    public class TabInfo
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string From { get; set; } = string.Empty;
+        public string Body { get; set; } = string.Empty;
+    }
+
+    private string Status { get; set; } = "Last event: none";
+    private string? ActivePaneId { get; set; } = InvoiceId;
+
+    private List<NavItem> NavItems = new()
+    {
+        new() { Id = "inbox", Text = "Inbox", Icon = "e-icons e-folder-open", Group = "Folders", Count = 12 },
+        new() { Id = "starred", Text = "Starred", Icon = "e-icons e-bookmark", Group = "Folders" },
+        new() { Id = "sent", Text = "Sent", Icon = "e-icons e-send", Group = "Folders" },
+        new() { Id = "drafts", Text = "Drafts", Icon = "e-icons e-file-new", Group = "Folders", Count = 3 },
+        new() { Id = "archive", Text = "Archive", Icon = "e-icons e-folder", Group = "Folders" },
+        new() { Id = "finance", Text = "Finance", Icon = "e-icons e-circle", Group = "Labels" },
+        new() { Id = "team", Text = "Team", Icon = "e-icons e-circle", Group = "Labels" }
+    };
+
+    private List<Message> Messages = new()
+    {
+        new() { Id = InvoiceId, Sender = "Maria Santos", Subject = "Invoice INV-2048 for November", Preview = "Attached is the invoice for the November...", Time = "9:42 AM" },
+        new() { Id = "design", Sender = "David Kim", Subject = "Design review moved to Thursday", Preview = "The room is booked from 2:00 to 3:00 PM...", Time = "8:15 AM" },
+        new() { Id = "hiring", Sender = "Aisha Patel", Subject = "Q1 hiring plan draft", Preview = "Here is the first draft for the team to...", Time = "Yesterday" },
+        new() { Id = "project", Sender = "Lucas Nguyen", Subject = "Welcome to the project workspace", Preview = "A quick guide to where everything lives...", Time = "Nov 29" },
+        new() { Id = "release", Sender = "Emma Wilson", Subject = "Release notes for 32.1", Preview = "Docking Layout is now in preview...", Time = "Nov 28" },
+        new() { Id = "budget", Sender = "Priya Shah", Subject = "Q4 budget review", Preview = "Please review the updated department...", Time = "Today, 8:02 AM" },
+        new() { Id = "conference", Sender = "Marcus Chen", Subject = "Conference room update for Friday", Preview = "The main conference room is available...", Time = "Today, 7:48 AM" },
+        new() { Id = "onboarding", Sender = "Noor Ali", Subject = "New hire onboarding checklist", Preview = "I have added the onboarding tasks for...", Time = "Yesterday" },
+        new() { Id = "roadmap", Sender = "Ethan Brooks", Subject = "Product roadmap feedback", Preview = "A few suggestions for the next roadmap...", Time = "Dec 4" },
+        new() { Id = "customer", Sender = "Sofia Garcia", Subject = "Customer feedback summary", Preview = "Here are the key themes from this week's...", Time = "Dec 3" },
+        new() { Id = "security", Sender = "Oliver Martin", Subject = "Security training reminder", Preview = "Please complete the annual training by...", Time = "Dec 2" }
+    };
+
+    private List<TabInfo> AllTabs = new()
+    {
+        new() { Id = WelcomeId, Title = "Welcome" },
+        new() { Id = InvoiceId, Title = "Invoice INV-2048" },
+        new() { Id = "design", Title = "Design Review", From = "David Kim - Today, 8:15 AM", Body = "The design review has moved to Thursday. The room is booked from 2:00 to 3:00 PM." },
+        new() { Id = "hiring", Title = "Q1 Hiring Plan Draft", From = "Aisha Patel - Yesterday", Body = "Here is the first draft of the Q1 hiring plan for the team to review." },
+        new() { Id = "project", Title = "Welcome to the Project Workspace", From = "Lucas Nguyen - Nov 29", Body = "A quick guide to where everything lives in the project workspace." },
+        new() { Id = "release", Title = "Release Notes for 32.1", From = "Emma Wilson - Nov 28", Body = "Docking Layout is now in preview. See the release notes for the full list of changes." },
+        new() { Id = "budget", Title = "Q4 Budget Review", From = "Priya Shah - Today, 8:02 AM", Body = "Please review the updated department budgets before the planning meeting tomorrow." },
+        new() { Id = "conference", Title = "Conference Room Update for Friday", From = "Marcus Chen - Today, 7:48 AM", Body = "The main conference room is available for Friday's team session. I have updated the room booking." },
+        new() { Id = "onboarding", Title = "New Hire Onboarding Checklist", From = "Noor Ali - Yesterday", Body = "I have added the onboarding tasks for our new team member. Please check the owners and due dates." },
+        new() { Id = "roadmap", Title = "Product Roadmap Feedback", From = "Ethan Brooks - Dec 4", Body = "A few suggestions for the next roadmap review: clarify the milestones and include the customer-requested improvements." },
+        new() { Id = "customer", Title = "Customer Feedback Summary", From = "Sofia Garcia - Dec 3", Body = "Here are the key themes from this week's customer conversations, along with a few follow-up items for the team." },
+        new() { Id = "security", Title = "Security Training Reminder", From = "Oliver Martin - Dec 2", Body = "Please complete the annual security training by the end of the week and confirm once it is done." }
+    };
+
+    private List<TabInfo> OpenTabs = new();
+    private List<TabInfo> ClosedTabs = new();
+
+    protected override void OnInitialized()
+    {
+        OpenTabs = AllTabs.ToList();
+    }
+
+    private async Task ActivateTab(TabInfo tab)
+    {
+        if (!OpenTabs.Contains(tab))
+        {
+            if (Dock == null || !await Dock.OpenPaneAsync(tab.Id))
+            {
+                Status = $"Last event: Unable to open {tab.Title} tab";
+                return;
+            }
+            OpenTabs.Add(tab);
+        }
+        else if (Dock == null || !await Dock.ActivatePaneAsync(tab.Id))
+        {
+            Status = $"Last event: Unable to activate {tab.Title} tab";
+            return;
+        }
+        ClosedTabs.Remove(tab);
+        ActivePaneId = tab.Id;
+    }
+
+    private async Task ActivePaneChangedHandler(ActivePaneChangeEventArgs args)
+    {
+        if (Dock == null)
+        {
+            return;
+        }
+
+        var activePane = await Dock.GetActivePaneAsync();
+        if (activePane != null && OpenTabs.Any(tab => tab.Id == activePane.Id))
+        {
+            ActivePaneId = activePane.Id;
+        }
+    }
+
+    private async Task OnMessageSelected(RowSelectEventArgs<Message> args)
+    {
+        if (args.Data is not { } message)
+        {
+            return;
+        }
+
+        var tab = AllTabs.FirstOrDefault(t => t.Id == message.Id);
+        if (tab != null)
+        {
+            await ActivateTab(tab);
+        }
+    }
+
+    private async Task OnReopen(MenuEventArgs args)
+    {
+        var tab = ClosedTabs.FirstOrDefault(t => t.Id == args.Item.Id);
+        if (tab != null)
+        {
+            await ActivateTab(tab);
+            if (OpenTabs.Contains(tab))
+            {
+                Status = $"Last event: {tab.Title} tab reopened";
+            }
+        }
+    }
+
+    private string PaneName(string id) => id switch
+    {
+        "navigation" => "Navigation",
+        "messages" => "Message List",
+        _ => AllTabs.FirstOrDefault(t => t.Id == id)?.Title ?? id
+    };
+
+    private void PaneDockedHandler(PaneDockedEventArgs args)
+    {
+        string position = args.Position.ToString();
+        Status = string.IsNullOrEmpty(args.TargetId)
+            ? $"Last event: {PaneName(args.PaneId!)} docked {position}"
+            : $"Last event: {PaneName(args.PaneId!)} docked {position} of {PaneName(args.TargetId)}";
+    }
+
+    private void OnResizeStop(SeparatorResizeEventArgs args)
+    {
+        Status = $"Last event: Panes resized to {string.Join(" / ", args.Sizes)}";
+    }
+
+    private void PaneClosedHandler(PaneClosedEventArgs args)
+    {
+        var tab = OpenTabs.FirstOrDefault(t => t.Id == args.PaneId);
+        if (tab == null)
+        {
+            return;
+        }
+
+        OpenTabs.Remove(tab);
+        ClosedTabs.Remove(tab);
+        ClosedTabs.Insert(0, tab);
+        if (ActivePaneId == tab.Id)
+        {
+            ActivePaneId = OpenTabs.FirstOrDefault()?.Id;
+        }
+        Status = $"Last event: {tab.Title} tab closed";
+    }
+}
+
+<style>
+    .tw-section .tw-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .tw-section .tw-heading { display: flex; align-items: center; gap: 8px; }
+    .tw-section .tw-title { margin: 0; font-size: 22px; }
+    .tw-section .tw-hint { margin: 4px 0 8px; opacity: .75; }
+    .tw-section .tw-status { margin-top: 8px; }
+    .tw-section .tw-nav-item { display: flex; align-items: center; gap: 10px; width: 100%; }
+    .tw-section .tw-nav-text { flex: 1 1 auto; }
+    .tw-section .tw-tab-content { padding: 12px; }
+    .tw-section .tw-card { margin-bottom: 12px; }
+    .tw-section .tw-invoice { width: 100%; border-collapse: collapse; }
+    .tw-section .tw-invoice td { padding: 6px 0; }
+    .tw-section .tw-invoice td:last-child { text-align: right; }
+    .tw-section .tw-total td { font-weight: 600; border-top: 1px solid rgba(128, 128, 128, .35); }
+    .tw-section .tw-attachment .e-card-content { display: flex; align-items: center; gap: 8px; }
+    .tw-section .tw-muted { opacity: .7; }
+    .e-dock-panel .e-listview:not(.e-list-template) .e-list-item.e-level-1 { padding: 5px; }
+    span.e-dock-icon.e-icons.e-file-document { padding-right: 2px; }
+</style>

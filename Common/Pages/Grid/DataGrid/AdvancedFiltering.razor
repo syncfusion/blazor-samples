@@ -1,0 +1,144 @@
+﻿@page "/datagrid/advanced-filtering"
+
+@using Syncfusion.Blazor.Grids
+@*Hidden:Lines*@
+@using BlazorDemos
+@inherits SampleBaseComponent
+@inject NavigationManager NavigationManager
+
+
+@*End:Hidden*@
+
+<ActionDescription>
+    <p>This sample demonstrates how to use Advanced Filtering in the DataGrid to perform Filter operations efficiently.</p>
+    <p>The Advanced Filter dialog is opened from the toolbar by enabling the <code>AllowAdvancedFiltering</code> property and adding <code>Filter</code> to the toolbar items. </p>
+    <p>The Query Builder interface allows users to filter records by defining conditions and rule groups, which are applied to the Data Grid when the "Apply" action is performed.</p>
+    <p>For more detailed information about advanced filtering, refer to the <a rel="noopener" target='_blank' href='https://help.syncfusion.com/grid-sdk/blazor/data-grid/filtering' aria-label="Navigate to the documentation for Adavnced Filtering in DataGrid component">advanced filtering documentation</a>.</p>
+    <p>Looking for the full Blazor DataGrid component overview, features, pricing, and documentation? Visit our <a rel="noopener" target='_blank' href='https://www.syncfusion.com/blazor-components/blazor-datagrid' aria-label="Navigate to the Blazor DataGrid FT page">Blazor DataGrid component</a> page.</p>
+</ActionDescription>
+
+<div class="col-lg-12 control-section">
+    <div class="content-wrapper">
+        <div class="row">
+            <SfGrid ID="Grid" @ref="Grid" DataSource="@GridData" AllowPaging="true" AllowSorting="true" AllowAdvancedFiltering="true" Toolbar="@(new List<string>() { "Filter" })">
+                <GridAdvancedFilterSettings InitialRule="@InitialRule"></GridAdvancedFilterSettings>
+                <GridPageSettings PageCount="5" PageSize="12"></GridPageSettings>
+                <GridColumns>
+                    <GridColumn Field=@nameof(SalesDeal.DealId) HeaderText="Deal ID" IsPrimaryKey="true" Width="110" TextAlign="TextAlign.Right"></GridColumn>
+                    <GridColumn Field=@nameof(SalesDeal.DealName) HeaderText="Deal Name" Width="220"></GridColumn>
+                    <GridColumn Field=@nameof(SalesDeal.Customer) HeaderText="Customer" Width="190"></GridColumn>
+                    <GridColumn Field=@nameof(SalesDeal.Owner) HeaderText="Owner" Width="160"></GridColumn>
+                    <GridColumn Field=@nameof(SalesDeal.Region) HeaderText="Region" Width="140"></GridColumn>
+                    <GridColumn Field=@nameof(SalesDeal.Stage) HeaderText="Stage" Width="140"></GridColumn>
+                    <GridColumn Field=@nameof(SalesDeal.Amount) HeaderText="Amount" Width="140" Format="C0" TextAlign="TextAlign.Right"></GridColumn>
+                    <GridColumn Field=@nameof(SalesDeal.Probability) HeaderText="Probability" Width="140" TextAlign="TextAlign.Right">
+                        <Template>
+                            @{
+                                var deal = (context as SalesDeal);
+                                if (deal != null)
+                                {
+                                    <div class="probability-cell">
+                                        <div class="probability-bar">
+                                            <div class="probability-fill" style="width:@(deal.Probability)%"></div>
+                                        </div>
+                                        <span class="probability-label">@deal.Probability%</span>
+                                    </div>
+                                }
+                            }
+                        </Template>
+                    </GridColumn>
+                    <GridColumn Field=@nameof(SalesDeal.ExpectedCloseDate) HeaderText="Expected Close" Width="160" Format="d" Type="ColumnType.Date"></GridColumn>
+                    <GridColumn Field=@nameof(SalesDeal.LastContact) HeaderText="Last Contact" Width="150" Format="d" Type="ColumnType.Date"></GridColumn>
+                    <GridColumn Field=@nameof(SalesDeal.IsPriority) HeaderText="Priority" Width="110" DisplayAsCheckBox="true" TextAlign="TextAlign.Center"></GridColumn>
+                </GridColumns>
+            </SfGrid>
+        </div>
+    </div>
+</div>
+
+@code {
+    public SfGrid<SalesDeal>? Grid { get; set; }
+    public List<SalesDeal>? GridData { get; set; }
+
+    protected override void OnInitialized()
+    {
+        GridData = SalesDealsData.GetAllRecords().ToList();
+    }
+
+    private AdvancedFilterRule InitialRule { get; } = new()
+    {
+        Condition = "and",
+        Rules = new List<AdvancedFilterRule>
+        {
+            new()
+            {
+                Field = "Stage",
+                Operator = "notequal",
+                Value = "Proposal"
+            }
+        }
+    };
+}
+
+@*Hidden:Lines*@
+<style type="text/css" class="cssStyles">
+    .probability-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 100%;
+    }
+
+    .probability-bar {
+        flex: 1;
+        height: 6px;
+        background: rgba(0, 0, 0, 0.08);
+        border-radius: 3px;
+        overflow: hidden;
+        min-width: 60px;
+    }
+
+    .probability-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #f59e0b 0%, #2563eb 75%, #16a34a 100%);
+        border-radius: 3px;
+        transition: width 0.3s ease;
+    }
+
+    .probability-label {
+        font-size: 12px;
+        color: var(--color-sf-text, #333);
+        white-space: nowrap;
+        min-width: 36px;
+        text-align: right;
+    }
+
+    .fluent2-dark .probability-bar,
+    .fluent2-highcontrast .probability-bar,
+    .bootstrap5\.3-dark .probability-bar,
+    .material3-dark .probability-bar,
+    .tailwind3-dark .probability-bar,
+    .material-dark .probability-bar,
+    .bootstrap5-dark .probability-bar,
+    .tailwind-dark .probability-bar,
+    .fabric-dark .probability-bar,
+    .fluent-dark .probability-bar,
+    .highcontrast .probability-bar {
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    .fluent2-dark .probability-label,
+    .fluent2-highcontrast .probability-label,
+    .bootstrap5\.3-dark .probability-label,
+    .material3-dark .probability-label,
+    .tailwind3-dark .probability-label,
+    .material-dark .probability-label,
+    .bootstrap5-dark .probability-label,
+    .tailwind-dark .probability-label,
+    .fabric-dark .probability-label,
+    .fluent-dark .probability-label,
+    .highcontrast .probability-label {
+        color: white;
+    }
+</style>
+@*End:Hidden*@

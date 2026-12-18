@@ -1,0 +1,157 @@
+@page "/docking-layout/overview"
+
+@using Syncfusion.Blazor
+@using Syncfusion.Blazor.Layouts
+@using Syncfusion.Blazor.Navigations
+@using Syncfusion.Blazor.Inputs
+@using Syncfusion.Blazor.Buttons
+@using Syncfusion.Blazor.Grids
+
+@*Hidden:Lines*@
+@inherits SampleBaseComponent
+@*End:Hidden*@
+
+<ActionDescription>
+    <p>
+        <code>DockingLayout</code> organizes content in freely dockable panes arranged horizontally or vertically. <code>Size</code> and <code>MinSize</code> control initial dimensions and resize limits, while pane options configure whether a pane can close, float, maximize, or auto-hide. Drag pane headers to move them to another dock position, resize splits with live resizing, or use the Dock Navigator to choose a drop target. <code>PaneDocked</code> reports the pane and its new position. This demo uses a file-explorer-style layout to illustrate these arrangement capabilities.
+    </p>
+</ActionDescription>
+
+<div class="control-section file-explorer-section">
+    <div class="explorer-header">
+        <h2>File Explorer</h2>
+        <span class="e-badge e-badge-primary e-badge-pill">Docking</span>
+        <span class="e-badge e-badge-primary e-badge-pill">Live Resizing</span>
+    </div>
+    <p class="explorer-instruction">Drag a panel header to any edge. Press Esc to cancel.</p>
+
+    <div class="explorer-toolbar">
+        <div class="explorer-breadcrumb">
+        <SfBreadcrumb>
+            <BreadcrumbItems>
+                <BreadcrumbItem IconCss="e-icons e-home" Text="This PC" />
+                <BreadcrumbItem Text="Documents" />
+                <BreadcrumbItem Text="Projects" />
+            </BreadcrumbItems>
+        </SfBreadcrumb>
+        </div>
+        <div class="explorer-search"><SfTextBox Placeholder="Search Projects" ShowClearButton="true"></SfTextBox></div>
+    </div>
+
+    <SfDockingLayout Height="480px" EnableLiveResize="true" PaneDocked="PaneDockedHandler" EnableDockNavigator="true">
+        <DockingLayoutPanes Orientation="Syncfusion.Blazor.Layouts.Orientation.Horizontal">
+            <DockingLayoutPane Id="folders" Title="Folders" Size="250px" MinSize="120px" AllowClose="false" AllowFloat="false" AllowMaximize="false" AllowAutoHide="false">
+                <ChildContent>
+                    <SfTreeView TValue="FolderItem">
+                        <TreeViewFieldsSettings TValue="FolderItem" DataSource="@FolderData" Id="Id" Text="Name" IconCss="Icon" Child="Children"></TreeViewFieldsSettings>
+                    </SfTreeView>
+                </ChildContent>
+            </DockingLayoutPane>
+            <DockingLayoutSplit Orientation="Syncfusion.Blazor.Layouts.Orientation.Vertical">
+                <DockingLayoutPane Id="files" Title="Files" AllowClose="false" AllowFloat="false" AllowMaximize="false" AllowAutoHide="false">
+                    <ChildContent>
+                        <SfGrid DataSource="@Files" Height="100%">
+                            <GridColumns>
+                                <GridColumn Field="@nameof(FileItem.Name)" HeaderText="Name" Width="170">
+                                    <Template>
+                                        @{ var file = (context as FileItem)!; }
+                                        <span class="e-icons @file.Icon"></span> @file.Name
+                                    </Template>
+                                </GridColumn>
+                                <GridColumn Field="@nameof(FileItem.Modified)" HeaderText="Modified" Width="110"></GridColumn>
+                                <GridColumn Field="@nameof(FileItem.Type)" HeaderText="Type" Width="110"></GridColumn>
+                                <GridColumn Field="@nameof(FileItem.Size)" HeaderText="Size" Width="80"></GridColumn>
+                            </GridColumns>
+                        </SfGrid>
+                    </ChildContent>
+                </DockingLayoutPane>
+                <DockingLayoutPane Id="details" Title="Details" Size="35%" AllowClose="false" AllowFloat="false" AllowMaximize="false" AllowAutoHide="false">
+                    <ChildContent>
+                        <dl class="file-details">
+                            <dt>Name</dt><dd>Diagram.png</dd>
+                            <dt>Type</dt><dd>PNG Image</dd>
+                            <dt>Size</dt><dd>2.4 MB</dd>
+                            <dt>Modified</dt><dd>Nov 24, 2026</dd>
+                        </dl>
+                    </ChildContent>
+                </DockingLayoutPane>
+            </DockingLayoutSplit>
+        </DockingLayoutPanes>
+    </SfDockingLayout>
+
+    <div class="explorer-status" role="status" aria-live="polite">@Status</div>
+</div>
+
+@code {
+    public class FolderItem
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string Icon { get; set; } = "e-icons e-folder";
+        public List<FolderItem>? Children { get; set; }
+    }
+
+    public class FileItem
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Modified { get; set; } = string.Empty;
+        public string Type { get; set; } = string.Empty;
+        public string Size { get; set; } = string.Empty;
+        public string Icon { get; set; } = "e-file-document";
+    }
+
+    private string Status { get; set; } = "Last event: none";
+
+    private List<FolderItem> FolderData = new()
+    {
+        new FolderItem
+        {
+            Id = "pc", Name = "This PC", Icon = "e-icons e-home",
+            Children = new List<FolderItem>
+            {
+                new() { Id = "documents", Name = "Documents" },
+                new() { Id = "pictures", Name = "Pictures" },
+                new() { Id = "music", Name = "Music" },
+                new() { Id = "downloads", Name = "Downloads", Icon = "e-icons e-download" },
+                new() { Id = "projects", Name = "Projects" }
+            }
+        }
+    };
+
+    private List<FileItem> Files = new()
+    {
+        new() { Name = "Report.docx", Modified = "Nov 22, 2026", Type = "Word Document", Size = "128 KB" },
+        new() { Name = "Budget.xlsx", Modified = "Nov 21, 2026", Type = "Excel Sheet", Size = "86 KB" },
+        new() { Name = "Diagram.png", Modified = "Nov 24, 2026", Type = "PNG Image", Size = "2.4 MB", Icon = "e-image" },
+        new() { Name = "Presentation.pptx", Modified = "Nov 20, 2026", Type = "PowerPoint", Size = "3.1 MB" },
+        new() { Name = "Contract.pdf", Modified = "Nov 18, 2026", Type = "PDF Document", Size = "412 KB" }
+    };
+
+    private static string Title(string? id) => id switch
+    {
+        "folders" => "Folders",
+        "files" => "Files",
+        "details" => "Details",
+        _ => id ?? "Unknown pane"
+    };
+
+    private void PaneDockedHandler(PaneDockedEventArgs args)
+    {
+        string target = string.IsNullOrEmpty(args.TargetId) ? "the layout" : Title(args.TargetId);
+        Status = $"Last event: {Title(args.PaneId)} docked to {args.Position} of {target}";
+    }
+}
+
+<style>
+    .file-explorer-section .explorer-header { display: flex; align-items: center; gap: 8px; }
+    .file-explorer-section .explorer-header h2 { margin: 0; font-size: 22px; }
+    .file-explorer-section .explorer-instruction { margin: 4px 0 8px; opacity: .75; }
+    .file-explorer-section .explorer-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 6px 10px; border: 1px solid rgba(128, 128, 128, .35); border-radius: 6px; }
+    .file-explorer-section .explorer-breadcrumb { flex: 1 1 auto; min-width: 0; }
+    .file-explorer-section .explorer-search { flex: 0 0 260px; }
+    .file-explorer-section .file-details { display: grid; grid-template-columns: auto 1fr; gap: 4px 20px; margin: 0; padding: 10px 12px; }
+    .file-explorer-section .file-details dt { opacity: .7; }
+    .file-explorer-section .file-details dd { margin: 0; font-weight: 600; }
+    .file-explorer-section .explorer-status { margin-top: 8px; }
+    .e-dock-group .e-dock-panel .e-treeview.e-fullrow-wrap { border: none; }
+</style>

@@ -1,0 +1,169 @@
+@page "/docking-layout/auto-hide"
+
+@using Syncfusion.Blazor
+@using Syncfusion.Blazor.Layouts
+@using Syncfusion.Blazor.Buttons
+
+@*Hidden:Lines*@
+@inherits SampleBaseComponent
+@*End:Hidden*@
+
+<ActionDescription>
+    <p>
+        <code>AllowAutoHide</code> and <code>AutoHidePaneAsync</code> move supporting panes onto start or end rails without removing them from the layout. <code>AutoHideOpenMode.Hover</code> opens a rail pane temporarily, while pinning returns it to the docked layout. <code>OnCreated</code> initializes the rail arrangement, and <code>AutoHideChanged</code> reports the pane, edge, and pinned state. The image-editor-style layout is used here to demonstrate how auto-hide preserves space around the primary document area.
+    </p>
+</ActionDescription>
+
+<div class="control-section image-viewer-section">
+    <div class="viewer-header">
+        <div class="viewer-heading">
+            <h2>Image Viewer</h2>
+            <span class="e-badge e-badge-primary e-badge-pill">Auto Hide</span>
+            <span class="e-badge e-badge-primary e-badge-pill">Pin and Unpin</span>
+        </div>
+        <span class="viewer-instruction">Hover a rail tab to slide a panel out. Pin it to dock it; the image makes room.</span>
+    </div>
+
+    <div class="viewer-frame">
+        <SfDockingLayout @ref="Dock" Height="480px" AllowFloat="false" AllowAutoHide="true" AutoHideOpenMode="AutoHideOpenMode.Hover" Created="OnCreated" AutoHideChanged="AutoHideChangedHandler" EnableDockNavigator="true">
+            <DockingLayoutPanes Orientation="Syncfusion.Blazor.Layouts.Orientation.Horizontal">
+                <DockingLayoutPane Id="thumbs" Title="Thumbnails" Size="160px" FlyoutSize="220px" AllowClose="false" AllowMaximize="false">
+                    <HeaderTemplate>Thumbnails <span class="viewer-count">18</span></HeaderTemplate>
+                    <ChildContent>
+                        <div class="thumb-grid">
+                            @foreach (var thumb in Thumbnails)
+                            {
+                                <div class="thumb @(thumb.Selected ? "thumb-selected" : "")" style="background:@thumb.Background" role="img" aria-label="@thumb.Name"></div>
+                            }
+                        </div>
+                    </ChildContent>
+                </DockingLayoutPane>
+                <DockingLayoutPane Id="image" Title="Image" AllowClose="false" AllowAutoHide="false" AllowMaximize="false" IsDocument="true">
+                    <ChildContent>
+                        <div class="canvas">
+                            <div class="canvas-tools">
+                                <SfButton IconCss="e-icons e-refresh" CssClass="e-flat" aria-label="Refresh"></SfButton>
+                                <SfButton IconCss="e-icons e-export" CssClass="e-flat" aria-label="Share"></SfButton>
+                            </div>
+                            <div class="photo" role="img" aria-label="Mountain landscape at sunset">
+                                <div class="photo-ridge"></div>
+                                <div class="photo-water"></div>
+                            </div>
+                            <div class="zoom-bar">
+                                <SfButton IconCss="e-icons e-chevron-left" CssClass="e-flat" aria-label="Previous image"></SfButton>
+                                <SfButton IconCss="e-icons e-minus" CssClass="e-flat" aria-label="Zoom out"></SfButton>
+                                <span class="zoom-value">62%</span>
+                                <SfButton IconCss="e-icons e-plus" CssClass="e-flat" aria-label="Zoom in"></SfButton>
+                                <SfButton IconCss="e-icons e-full-screen" CssClass="e-flat" aria-label="Fullscreen"></SfButton>
+                                <SfButton IconCss="e-icons e-chevron-right" CssClass="e-flat" aria-label="Next image"></SfButton>
+                            </div>
+                        </div>
+                    </ChildContent>
+                </DockingLayoutPane>
+                <DockingLayoutPane Id="props" Title="Properties" Size="200px" AllowClose="false" AllowMaximize="false">
+                    <ChildContent>
+                        <dl class="property-list">
+                            <dt>Name</dt><dd>Mountain-Sunset.jpg</dd>
+                            <dt>Dimensions</dt><dd>4032 × 3024</dd>
+                            <dt>File Size</dt><dd>5.8 MB</dd>
+                            <dt>Camera</dt><dd>EOS R5</dd>
+                            <dt>ISO</dt><dd>100</dd>
+                            <dt>Exposure</dt><dd>1/250 sec</dd>
+                        </dl>
+                    </ChildContent>
+                </DockingLayoutPane>
+                <DockingLayoutPane Id="histogram" Title="Histogram" Size="200px" AllowClose="false" AllowMaximize="false">
+                    <ChildContent>
+                        <div class="histogram" role="img" aria-label="Histogram of the image">
+                            @foreach (int height in HistogramBars)
+                            {
+                                <span style="height:@(height)%"></span>
+                            }
+                        </div>
+                    </ChildContent>
+                </DockingLayoutPane>
+            </DockingLayoutPanes>
+        </SfDockingLayout>
+    </div>
+
+    <div class="viewer-status" role="status" aria-live="polite">
+        <code>AutoHideOpenMode.Hover</code>
+        <span>@Status</span>
+    </div>
+</div>
+
+@code {
+    private SfDockingLayout? Dock { get; set; }
+    private string Status { get; set; } = "Thumbnails open after 300 ms on hover. Properties and Histogram wait on the right rail.";
+
+    private record Thumbnail(string Name, string Background, bool Selected = false);
+
+    private readonly Thumbnail[] Thumbnails =
+    {
+        new("Green hills", "linear-gradient(#9dc3e6 55%, #4f8059 55%)"),
+        new("Desert sun", "linear-gradient(#f4d3a5 65%, #c58a5a 65%)"),
+        new("Bar chart", "linear-gradient(#2c3a55, #2c3a55)"),
+        new("Sunset mountains", "linear-gradient(#dc7889 55%, #3b4f7a 55%)", true),
+        new("Tree", "linear-gradient(#d2eadb, #d2eadb)"),
+        new("Night sky", "linear-gradient(#1e2a3b 60%, #0f1724 60%)")
+    };
+
+    private readonly int[] HistogramBars = { 10, 18, 30, 52, 70, 58, 44, 62, 80, 66, 48, 36, 40, 28, 20, 12 };
+
+    private async Task OnCreated(object args)
+    {
+        if (Dock == null)
+        {
+            return;
+        }
+        // The panes can register just after Created, so retry until all three are on their rails.
+        var rails = new (string Id, DockEdge Edge)[] { ("thumbs", DockEdge.Start), ("props", DockEdge.End), ("histogram", DockEdge.End) };
+        var pending = rails.ToList();
+        for (int attempt = 0; attempt < 5 && pending.Count > 0; attempt++)
+        {
+            if (attempt > 0)
+            {
+                await Task.Delay(100);
+            }
+            foreach (var rail in pending.ToList())
+            {
+                if (await Dock.AutoHidePaneAsync(rail.Id, rail.Edge))
+                {
+                    pending.Remove(rail);
+                }
+            }
+        }
+    }
+
+    private void AutoHideChangedHandler(AutoHideChangedEventArgs args)
+    {
+        string name = args.PaneId switch { "thumbs" => "Thumbnails", "props" => "Properties", "histogram" => "Histogram", _ => args.PaneId ?? string.Empty };
+        Status = args.IsPinned ? $"{name} pinned: the image makes room." : $"{name} unpinned: it returned to the {(args.Edge == DockEdge.Start ? "left" : "right")} rail.";
+    }
+}
+
+<style>
+    .image-viewer-section .viewer-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+    .image-viewer-section .viewer-heading { display: flex; align-items: center; gap: 8px; }
+    .image-viewer-section .viewer-heading h2 { margin: 0; font-size: 22px; }
+    .image-viewer-section .viewer-instruction { font-size: 13px; opacity: .75; }
+    .image-viewer-section .viewer-frame { border-radius: 10px; overflow: hidden; border: 1px solid rgba(128, 128, 128, .35); }
+    .image-viewer-section .viewer-count { margin-left: 6px; font-weight: 400; opacity: .7; }
+    .image-viewer-section .thumb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
+    .image-viewer-section .thumb { aspect-ratio: 1; border-radius: 3px; }
+    .image-viewer-section .thumb-selected { outline: 2px solid #3b9cff; }
+    .image-viewer-section .canvas { position: relative; display: flex; align-items: center; justify-content: center; height: 100%; background: rgba(128, 128, 128, .14); }
+    .image-viewer-section .canvas-tools { position: absolute; top: 4px; right: 8px; }
+    .image-viewer-section .photo { position: relative; height: stretch; width: 75%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: linear-gradient(#2e3a6a, #dc7889 55%, #e8a98c 62%); box-shadow: 0 6px 24px rgba(0, 0, 0, .35); }
+    .image-viewer-section .photo-ridge { position: absolute; left: 0; right: 0; bottom: 38%; height: 30%; background: #3c3f6e; clip-path: polygon(0 100%, 12% 40%, 30% 85%, 45% 0, 60% 80%, 75% 30%, 90% 70%, 100% 50%, 100% 100%); }
+    .image-viewer-section .photo-water { position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: linear-gradient(#e8a98c, #4a5a8a); }
+    .image-viewer-section .zoom-bar { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 4px 8px; background: rgba(128, 128, 128, .18); border: 1px solid rgba(128, 128, 128, .35); border-radius: 8px; backdrop-filter: blur(6px); }
+    .image-viewer-section .zoom-value { min-width: 48px; text-align: center; font-size: 13px; }
+    .image-viewer-section .property-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; padding: 12px; font-size: 13px; }
+    .image-viewer-section .property-list dt { opacity: .65; }
+    .image-viewer-section .property-list dd { margin: 0; }
+    .image-viewer-section .histogram { display: flex; align-items: flex-end; gap: 3px; height: 140px; padding: 12px; }
+    .image-viewer-section .histogram span { flex: 1; background: #8ab4f8; border-radius: 2px 2px 0 0; }
+    .image-viewer-section .viewer-status { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; }
+    .image-viewer-section .viewer-status code { padding: 2px 8px; border-radius: 4px; background: rgba(128, 128, 128, .18); }
+</style>
